@@ -5,8 +5,10 @@ import {
   careerEntries,
   projectCaseStudies,
   featuredGithubRepos,
+  storeReleases,
   type ProjectFilterTag,
 } from '../../data/portfolioData';
+import { AppShowcase } from './AppShowcase';
 import { playSoftClick } from '../../utils/sound';
 import { ChevronDown, Award, ExternalLink, Github, Globe, Code2 } from 'lucide-react';
 
@@ -155,7 +157,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
             </span>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 name: 'Flooty',
@@ -164,6 +166,22 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                 slug: 'flooty',
                 badge: 'App Store 5.0★ · Play Store',
                 bg: '#bfe8db',
+              },
+              {
+                name: 'MyHalaqoh',
+                domain: 'App Store',
+                url: 'https://apps.apple.com/app/id6820783662',
+                slug: 'myhalaqoh',
+                badge: 'Tahfidz tracker · 5.0★',
+                bg: '#cfe2d0',
+              },
+              {
+                name: 'Everus',
+                domain: 'App Store',
+                url: 'https://apps.apple.com/app/id6844439305',
+                slug: 'everus',
+                badge: 'Couple travel journal',
+                bg: '#f4cbca',
               },
               {
                 name: 'MacBridge',
@@ -187,7 +205,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                 url: 'https://www.winsta.net/',
                 slug: 'winsta',
                 badge: 'Competitions & AI Trends',
-                bg: '#f4cbca',
+                bg: '#e8dff2',
               },
             ].map((prod) => (
               <div
@@ -197,7 +215,20 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <strong className="text-base font-bold">{prod.name}</strong>
+                    <span className="flex items-center gap-2.5">
+                      {(() => {
+                        const icon = storeReleases.find((r) => r.caseSlug === prod.slug)?.icon;
+                        return icon ? (
+                          <img
+                            src={icon}
+                            alt={`${prod.name} app icon`}
+                            loading="lazy"
+                            className="size-9 rounded-[22%] border border-black/10 bg-white object-cover shadow-sm"
+                          />
+                        ) : null;
+                      })()}
+                      <strong className="text-base font-bold">{prod.name}</strong>
+                    </span>
                     <a
                       href={prod.url}
                       target="_blank"
@@ -294,9 +325,27 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
               }}
               className="bento-card bento-card-hover group flex cursor-pointer flex-col overflow-hidden"
             >
-              {/* Framed Pastel Visual Header */}
+              {/* Framed Pastel Visual Header — real app screens when the project ships as an app */}
+              {project.appIcon && project.screenshots ? (
+                <div
+                  className="relative h-[250px] overflow-hidden"
+                  style={{ backgroundColor: project.surface }}
+                >
+                  <AppShowcase
+                    name={project.title}
+                    icon={project.appIcon}
+                    shots={project.screenshots}
+                  />
+                  {project.awardBadge && (
+                    <span className="absolute top-4 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1d2330] px-2.5 py-0.5 font-mono text-[10px] font-medium text-amber-300">
+                      <Award className="size-3" />
+                      {project.awardBadge}
+                    </span>
+                  )}
+                </div>
+              ) : (
               <div
-                className="project-frame-art flex min-h-[210px] items-center justify-center p-6"
+                className="project-frame-art flex min-h-[250px] items-center justify-center p-6"
                 style={{ backgroundColor: project.surface }}
               >
                 <div className="relative z-10 flex flex-col items-center gap-2 text-center">
@@ -311,6 +360,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                   )}
                 </div>
               </div>
+              )}
 
               {/* Project Body */}
               <div className="flex flex-1 flex-col justify-between gap-3 p-6">

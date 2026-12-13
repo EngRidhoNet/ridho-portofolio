@@ -33,11 +33,12 @@ const AppTile: React.FC<{ app: StoreRelease; onNavigate: AppShelfProps['onNaviga
     >
       <div className="flex items-start justify-between gap-2">
         {/* App-icon squircle */}
-        <div
-          className="grid size-14 place-items-center rounded-[18px] bg-[#1d2330] font-mono text-base font-bold text-white shadow-[0_10px_18px_rgba(29,35,48,0.25)] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:rotate-[-6deg] group-hover:scale-105"
-        >
-          {app.initials}
-        </div>
+        <img
+          src={app.icon}
+          alt={`${app.name} app icon`}
+          loading="lazy"
+          className="size-14 rounded-[16px] border border-black/10 bg-white object-cover shadow-[0_10px_18px_rgba(29,35,48,0.25)] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:rotate-[-6deg] group-hover:scale-105"
+        />
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider ${
             isLive ? 'bg-white/80' : 'bg-[#1d2330] text-amber-300'
@@ -53,7 +54,10 @@ const AppTile: React.FC<{ app: StoreRelease; onNavigate: AppShelfProps['onNaviga
       <div className="mt-4">
         <strong className="block text-base font-semibold leading-tight">{app.name}</strong>
         <span className="mt-0.5 block text-[11px] font-medium opacity-75">{app.tagline}</span>
-        <span className="mt-2 inline-block font-mono text-[10px] opacity-70">{app.version}</span>
+        <span className="mt-2 block font-mono text-[10px] opacity-70">
+          {app.version}
+          {app.note && <span className="ml-1 rounded bg-white/70 px-1 py-px opacity-100">· {app.note}</span>}
+        </span>
       </div>
 
       <div className="mt-3">
@@ -92,7 +96,7 @@ export const AppShelf: React.FC<AppShelfProps> = ({ onNavigate }) => {
           <span ref={countRef} className="font-mono text-base font-bold text-ink">
             {count}
           </span>{' '}
-          apps live on the App Store, Flooty on Google Play, and Everus waiting for review —
+          apps live on the App Store under my own developer account, Flooty on Google Play too —
           each one designed, built and submitted end-to-end.
         </p>
       </div>

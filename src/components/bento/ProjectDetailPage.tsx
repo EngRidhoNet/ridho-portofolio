@@ -4,6 +4,7 @@ import { SubpageNavBar, type RouteView } from './PageNav';
 import { projectCaseStudies, storeReleases } from '../../data/portfolioData';
 import { useTilt } from '../../hooks/useMotionFx';
 import { StoreBadges } from './StoreBadges';
+import { AppShowcase } from './AppShowcase';
 import { playSoftClick } from '../../utils/sound';
 import { Award, ExternalLink } from 'lucide-react';
 
@@ -134,6 +135,18 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
           className="bento-card col-span-1 flex min-h-[320px] flex-col justify-between p-5 sm:p-7 md:col-span-7"
           style={{ backgroundColor: project.surface, color: '#1d2330' }}
         >
+          {project.appIcon && project.screenshots ? (
+            <div className="group relative min-h-[300px] flex-1 overflow-hidden rounded-2xl border-[6px] border-[#1d2330] bg-white/60 shadow-[0_14px_0_rgba(29,35,48,0.12)]">
+              <motion.div style={{ y: titleY }} className="absolute inset-0">
+                <AppShowcase
+                  name={project.title}
+                  icon={project.appIcon}
+                  shots={project.screenshots}
+                  size="hero"
+                />
+              </motion.div>
+            </div>
+          ) : (
           <div className="-rotate-1 flex flex-1">
           <div
             ref={tiltRef}
@@ -161,8 +174,11 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
             </span>
           </div>
           </div>
+          )}
           <figcaption className="mt-3 font-mono text-[10.5px] uppercase tracking-wider opacity-75">
-            Project artifact / engineering case study
+            {project.screenshots
+              ? 'Real screens from the App Store listing · hover to fan'
+              : 'Project artifact / engineering case study'}
           </figcaption>
         </figure>
 

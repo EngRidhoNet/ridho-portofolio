@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { RouteView } from './PageNav';
-import { galleryHighlights } from '../../data/portfolioData';
+import { galleryHighlights, storeReleases } from '../../data/portfolioData';
 import { playPianoNote, playSoftClick } from '../../utils/sound';
 import { useCountUp, usePointerParallax } from '../../hooks/useMotionFx';
 import { StoryChapters } from './StoryChapters';
@@ -241,7 +241,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
           <div className="relative z-10 flex h-full flex-col justify-between">
             <div>
               <span className="font-mono text-[10.5px] font-medium uppercase tracking-wider opacity-70">
-                01 / 12 Case Studies &amp; 90+ Repos
+                01 / 14 Case Studies &amp; 90+ Repos
               </span>
               <h2 className="mt-1.5 max-w-[8ch] text-[clamp(1.6rem,2.5vw,2.35rem)] font-medium leading-[1.02]">
                 Work &amp;
@@ -492,7 +492,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
             }}
             className="font-mono text-[11px] font-semibold text-brand hover:underline"
           >
-            View all 12 case studies &amp; 90+ repos &rarr;
+            View all 14 case studies &amp; 90+ repos &rarr;
           </button>
         </div>
 
@@ -557,7 +557,17 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               className="group flex cursor-pointer flex-col justify-between rounded-xl border border-black/10 p-3 text-[#1d2330] transition hover:-translate-y-0.5 hover:shadow-sm"
             >
               <div className="flex items-center justify-between gap-1">
-                <strong className="text-xs font-bold">{item.title}</strong>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {storeReleases.find((r) => r.caseSlug === item.slug) && (
+                    <img
+                      src={storeReleases.find((r) => r.caseSlug === item.slug)!.icon}
+                      alt=""
+                      loading="lazy"
+                      className="size-5 rounded-[22%] border border-black/10 bg-white object-cover"
+                    />
+                  )}
+                  <strong className="truncate text-xs font-bold">{item.title}</strong>
+                </span>
                 <a
                   href={item.url}
                   target="_blank"

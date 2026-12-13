@@ -23,6 +23,10 @@ export interface ProjectCaseStudy {
   linkLabel: string;
   githubUrl?: string;
   awardBadge?: string;
+  /** Real App Store icon, when the project ships as an app. */
+  appIcon?: string;
+  /** Real App Store screenshots (portrait). */
+  screenshots?: string[];
   flow: { label: string; detail: string }[];
   challenges: string[];
   decisions: string[];
@@ -136,6 +140,10 @@ export interface StoreRelease {
   initials: string;
   version: string;
   status: 'live' | 'review';
+  /** e.g. an update that is currently in App Review. */
+  note?: string;
+  icon: string;
+  shots: string[];
   surface: string;
   caseSlug?: string;
   appStoreUrl?: string;
@@ -150,6 +158,8 @@ export const storeReleases: StoreRelease[] = [
     tagline: 'Surplus food rescue marketplace',
     initials: 'FL',
     version: 'iOS 1.0.25',
+    icon: '/assets/apps/flooty-icon.png',
+    shots: ['/assets/apps/flooty-shot-1.webp', '/assets/apps/flooty-shot-2.webp', '/assets/apps/flooty-shot-3.webp'],
     status: 'live',
     surface: '#bfe8db',
     caseSlug: 'flooty',
@@ -162,6 +172,8 @@ export const storeReleases: StoreRelease[] = [
     tagline: 'AI digital wardrobe',
     initials: 'CL',
     version: 'iOS 1.1.0',
+    icon: '/assets/apps/clova-icon.png',
+    shots: ['/assets/apps/clova-shot-1.webp', '/assets/apps/clova-shot-2.webp', '/assets/apps/clova-shot-3.webp'],
     status: 'live',
     surface: '#ffb743',
     caseSlug: 'clova',
@@ -171,6 +183,8 @@ export const storeReleases: StoreRelease[] = [
     id: 'bridge',
     name: 'Bridge',
     tagline: 'Remote desktop for Mac',
+    icon: '/assets/apps/bridge-icon.png',
+    shots: ['/assets/apps/bridge-shot-1.webp', '/assets/apps/bridge-shot-2.webp', '/assets/apps/bridge-shot-3.webp'],
     initials: 'BR',
     version: 'iOS 1.1.2',
     status: 'live',
@@ -181,11 +195,14 @@ export const storeReleases: StoreRelease[] = [
   {
     id: 'myhalaqoh',
     name: 'MyHalaqoh',
-    tagline: 'Halaqoh learning companion',
+    tagline: 'Tahfidz & halaqoh tracker',
     initials: 'MH',
     version: 'iOS 1.1.2',
     status: 'live',
+    icon: '/assets/apps/myhalaqoh-icon.png',
+    shots: ['/assets/apps/myhalaqoh-shot-1.webp', '/assets/apps/myhalaqoh-shot-2.webp', '/assets/apps/myhalaqoh-shot-3.webp'],
     surface: '#cfe2d0',
+    caseSlug: 'myhalaqoh',
     appStoreUrl: 'https://apps.apple.com/app/id6820783662',
   },
   {
@@ -193,9 +210,14 @@ export const storeReleases: StoreRelease[] = [
     name: 'Everus',
     tagline: 'Couple travel journal',
     initials: 'EV',
-    version: 'iOS 1.0.2',
-    status: 'review',
+    version: 'iOS 1.0.1',
+    status: 'live',
+    note: '1.0.2 in review',
+    icon: '/assets/apps/everus-icon.png',
+    shots: ['/assets/apps/everus-shot-1.webp', '/assets/apps/everus-shot-2.webp', '/assets/apps/everus-shot-3.webp'],
     surface: '#f4cbca',
+    caseSlug: 'everus',
+    appStoreUrl: 'https://apps.apple.com/app/id6844439305',
   },
 ];
 
@@ -262,8 +284,8 @@ export const storyChapters: StoryChapter[] = [
     year: '2025 — Now',
     title: 'Now I ship products people install.',
     body:
-      'Flooty, Clova, Bridge and MyHalaqoh are live on the App Store — Flooty on Google Play too — with Everus on its way. Alongside them: GuardBench and CosmosMotion, open-sourced for everyone.',
-    proof: '4 apps live · 1 in review · 90+ repos',
+      'Flooty, Clova, Bridge, MyHalaqoh and Everus are live on the App Store — Flooty on Google Play too. Alongside them: GuardBench and CosmosMotion, open-sourced for everyone.',
+    proof: '5 apps on the App Store · 90+ repos',
     surface: '#bfe8db',
     route: { page: 'work' },
   },
@@ -353,6 +375,8 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
       'Culinary merchants lose margin on unsold daily inventory while throwing away edible food, yet discounting items manually during regular hours hurts brand perception and lacks real-time radius discovery.',
     contribution:
       'I built the end-to-end Flooty ecosystem—from the high-conversion landing platform (with interactive CO₂ impact and merchant revenue simulators) to the cross-platform iOS & Android apps and real-time rescue window inventory engine.',
+    appIcon: '/assets/apps/flooty-icon.png',
+    screenshots: ['/assets/apps/flooty-shot-1.webp', '/assets/apps/flooty-shot-2.webp', '/assets/apps/flooty-shot-3.webp'],
     flow: [
       { label: 'Daily rescue windows', detail: 'Merchants publish surplus stock for Morning (07:00–11:00) or Happy Hour (15:00–21:30 WIB).' },
       { label: 'Instant claim & pay', detail: 'Users reserve portions at 30%–70% discount via App Store or Google Play app.' },
@@ -407,6 +431,8 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
       'Traditional remote desktop tools require manual IP/port configuration, route traffic through third-party cloud relays, or silently maintain background access without clear session visibility.',
     contribution:
       'I designed the local-first pairing protocol, the macOS Host permission & session manager (Screen Recording + Accessibility status), the iPadOS client flow, and the macbridge.my.id distribution portal.',
+    appIcon: '/assets/apps/bridge-icon.png',
+    screenshots: ['/assets/apps/bridge-shot-1.webp', '/assets/apps/bridge-shot-2.webp', '/assets/apps/bridge-shot-3.webp'],
     flow: [
       { label: 'Zero-config discovery', detail: 'MacBridge Host announces presence locally without manual IP or port entry.' },
       { label: 'Six-digit verification', detail: 'Both Mac and iPad verify a matching 6-digit code to bind cryptographic device identity.' },
@@ -460,6 +486,8 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
       'Most fashion apps push users to buy more fast fashion rather than helping them style the clothes they already own in harmony with real-time weather and personal color theory.',
     contribution:
       'I built the computer-vision wardrobe ingestion workflow, the context-aware styling engine (combining personal color palette, silhouette, and live weather telemetry), and the editorial bilingual (EN/ID) web experience at clova.my.id.',
+    appIcon: '/assets/apps/clova-icon.png',
+    screenshots: ['/assets/apps/clova-shot-1.webp', '/assets/apps/clova-shot-2.webp', '/assets/apps/clova-shot-3.webp'],
     flow: [
       { label: 'Snap your closet', detail: 'Photograph garments; AI extracts category, color palette, fabric, and seasonality.' },
       { label: 'Contextual matching', detail: 'Engine cross-references your wardrobe with today’s local temperature, weather, and vibe.' },
@@ -485,11 +513,119 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
     stack: ['Computer Vision', 'AI Recommendation', 'TypeScript', 'Weather API', 'Editorial UI'],
     outcome:
       'Launched live at clova.my.id, showcasing how multimodal AI can be packaged into an effortless, human-centered consumer lifestyle product.',
+    nextSlug: 'myhalaqoh',
+  },
+  {
+    slug: 'myhalaqoh',
+    number: '04',
+    initials: 'MH',
+    eyebrow: 'Case study / education & community',
+    title: 'MyHalaqoh',
+    category: 'Tahfidz tracking & halaqoh management',
+    placeholder: 'App Store · iOS 15+',
+    context: 'Live on the App Store · PPTQ Luqman Al Hakim Surabaya',
+    filterTags: ['all', 'live', 'work'],
+    role: 'Product & iOS Engineer',
+    period: '2026',
+    surface: '#cfe2d0',
+    surfaceClass: 'surface-sage',
+    awardBadge: 'Live on App Store · 5.0★',
+    linkUrl: 'https://apps.apple.com/app/id6820783662',
+    linkLabel: 'View on the App Store',
+    appIcon: '/assets/apps/myhalaqoh-icon.png',
+    screenshots: ['/assets/apps/myhalaqoh-shot-1.webp', '/assets/apps/myhalaqoh-shot-2.webp', '/assets/apps/myhalaqoh-shot-3.webp'],
+    summary:
+      'A Quran memorization (tahfidz) tracking and halaqoh management app built for Pesantren Tahfidz Al-Qur’an Luqman Al Hakim Surabaya—connecting ustadz, administration and parents in real time.',
+    overview:
+      'MyHalaqoh replaces paper mutaba’ah books with a shared, real-time record. Teachers log attendance and memorization from their phones; parents follow their child’s 30-juz progress from anywhere; the pesantren exports official reports.',
+    problem:
+      'Daily memorization (ziyadah & muraja’ah) and prayer-session attendance were recorded by hand, which made progress hard to verify, slow to report, and invisible to parents outside the boarding school.',
+    contribution:
+      'I designed and built the app end-to-end and shipped it to the App Store: the teacher workflow (barcode attendance, memorization logging), curriculum target tracking, certification management, PDF reporting, and the parent monitoring dashboard.',
+    flow: [
+      { label: 'Scan & attend', detail: 'Ustadz record halaqoh attendance for Shubuh, Dhuha, Asr and Maghrib by scanning student ID barcodes or a rapid checklist.' },
+      { label: 'Log memorization', detail: 'Each ziyadah & muraja’ah entry captures surah, ayah range, tajweed accuracy, fluency score and notes.' },
+      { label: 'Parents follow along', detail: 'Wali santri see real-time attendance and 30-juz progress bars; the pesantren exports official PDF reports.' },
+    ],
+    challenges: [
+      'Making attendance fast enough to run across four daily prayer sessions without slowing the halaqoh down.',
+      'Mapping semester curriculum targets (PTS 1, PAS 1, PTS 2, PAS 2) for both Regular and Takhassus programs.',
+      'Serving three audiences—teachers, administration and parents—from one consistent data model.',
+    ],
+    decisions: [
+      'Used the student ID card barcode as the primary attendance input, with a manual checklist fallback.',
+      'Structured memorization records at the ayah-range level so progress rolls up cleanly to juz and semester targets.',
+      'Generated printable PDF reports so the app fits the pesantren’s existing official paperwork.',
+    ],
+    architecture:
+      'A mobile-first iOS client synchronized in real time with a shared backend, with role-based views for ustadz, administration and wali santri, plus server-generated PDF reporting.',
+    features: [
+      { title: 'Barcode attendance', detail: 'Per-session attendance in seconds via student ID cards.' },
+      { title: 'Precision tahfidz log', detail: 'Surah, ayah range, tajweed and fluency per submission.' },
+      { title: '1-Juz certification', detail: 'Register and grade eligible students for certification exams.' },
+    ],
+    stack: ['iOS', 'Barcode Scanning', 'Real-time Sync', 'PDF Reports', 'Role-based Access'],
+    outcome:
+      'Live on the App Store (5.0★) and used by PPTQ Luqman Al Hakim Surabaya to digitize daily mutaba’ah records and keep parents informed.',
+    nextSlug: 'everus',
+  },
+  {
+    slug: 'everus',
+    number: '05',
+    initials: 'EV',
+    eyebrow: 'Case study / private consumer app',
+    title: 'Everus',
+    category: 'Private shared travel journal for couples',
+    placeholder: 'App Store · iOS 17+',
+    context: 'Live on the App Store · v1.0.2 in review',
+    filterTags: ['all', 'live'],
+    role: 'Product & iOS Engineer',
+    period: '2026',
+    surface: '#f4cbca',
+    surfaceClass: 'surface-pink',
+    awardBadge: 'Live on App Store',
+    linkUrl: 'https://apps.apple.com/app/id6844439305',
+    linkLabel: 'View on the App Store',
+    appIcon: '/assets/apps/everus-icon.png',
+    screenshots: ['/assets/apps/everus-shot-1.webp', '/assets/apps/everus-shot-2.webp', '/assets/apps/everus-shot-3.webp'],
+    summary:
+      'A private shared memory journal for couples: after a trip, each partner writes their side privately—then you unseal both perspectives and weave them into one shared book.',
+    overview:
+      'Everus is built around a simple idea: two people experience the same trip differently. Instead of one “official” version, each partner picks photos and writes reflections on their own, and the app combines them into a timeline, a globe of visited countries, and keepsakes.',
+    problem:
+      'Shared albums flatten memories into one feed, social apps make them public, and nobody wants ads next to their anniversary photos.',
+    contribution:
+      'I designed and built Everus end-to-end and shipped it to the App Store: the sealed two-perspective journaling flow, the CloudKit-backed private couple space, the EXIF-driven timeline and 3D globe, and the keepsake exports.',
+    flow: [
+      { label: 'Write privately', detail: 'After a trip or milestone, each partner selects favourite photos and writes reflections on their own.' },
+      { label: 'Unseal together', detail: 'Both perspectives are revealed at once and woven into one shared story.' },
+      { label: 'Keep it forever', detail: 'Timeline, 3D globe of visited countries, voice memories and PDF keepsakes.' },
+    ],
+    challenges: [
+      'Keeping both partners’ entries hidden from each other until both are ready to unseal.',
+      'Building a private shared space with no public feed, no ads and no third-party server holding photos.',
+      'Turning raw photo metadata into a meaningful timeline and map without manual tagging.',
+    ],
+    decisions: [
+      'Stored everything in the couple’s private iCloud space via CloudKit—private by default.',
+      'Read EXIF dates and GPS coordinates automatically to place memories on the timeline and globe.',
+      'Added Lock Screen & Dynamic Island pinning for active trips, plus voice notes and PDF exports.',
+    ],
+    architecture:
+      'A native iOS 17+ app on CloudKit shared databases, with on-device EXIF/GPS parsing, a 3D globe of the 195 countries, Live Activities for active trips, and PDF/poster rendering.',
+    features: [
+      { title: 'Two perspectives, one story', detail: 'Sealed entries from both partners, unsealed together.' },
+      { title: 'Smart timeline & 3D globe', detail: 'Auto-mapped from photo EXIF dates and GPS.' },
+      { title: 'Keepsakes', detail: '60-second voice memories, PDF books and anniversary posters.' },
+    ],
+    stack: ['Swift', 'iOS 17+', 'CloudKit', 'Live Activities', 'EXIF / GPS', 'PDF Rendering'],
+    outcome:
+      'Released on the App Store in December 2026, with version 1.0.2 already in App Review.',
     nextSlug: 'winsta',
   },
   {
     slug: 'winsta',
-    number: '04',
+    number: '06',
     initials: 'WN',
     eyebrow: 'Case study / creator & AI platform',
     title: 'Winsta',
@@ -542,7 +678,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'guardbench',
-    number: '05',
+    number: '07',
     initials: 'GB',
     eyebrow: 'Case study / AI safety & evaluation',
     title: 'GuardBench',
@@ -596,7 +732,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'cosmos-motion',
-    number: '06',
+    number: '08',
     initials: 'CM',
     eyebrow: 'Case study / generative video engine',
     title: 'CosmosMotion',
@@ -650,7 +786,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'angkutkita',
-    number: '07',
+    number: '09',
     initials: 'AK',
     eyebrow: 'Case study / smart mobility',
     title: 'Angkutkita',
@@ -704,7 +840,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'aura-plus',
-    number: '08',
+    number: '10',
     initials: 'AU',
     eyebrow: 'Case study / AI & AR healthcare',
     title: 'AURA+',
@@ -758,7 +894,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'f1-race-intelligence',
-    number: '09',
+    number: '11',
     initials: 'F1',
     eyebrow: 'Case study / telemetry & open LLMs',
     title: 'F1 Race Intelligence',
@@ -811,7 +947,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'marbot-app',
-    number: '10',
+    number: '12',
     initials: 'MA',
     eyebrow: 'Case study / community ecosystem',
     title: 'Marbot & Agile Mosque Suite',
@@ -865,7 +1001,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'noxio-commerce',
-    number: '11',
+    number: '13',
     initials: 'NX',
     eyebrow: 'Case study / e-commerce SaaS',
     title: 'Noxio Cosmetic Commerce',
@@ -918,7 +1054,7 @@ export const projectCaseStudies: ProjectCaseStudy[] = [
   },
   {
     slug: 'hybrid-densenet-pneumonia',
-    number: '12',
+    number: '14',
     initials: 'DN',
     eyebrow: 'Case study / medical computer vision',
     title: 'Hybrid DenseNet121 Pneumonia AI',
