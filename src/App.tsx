@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import { useScrollReveal } from './hooks/useMotionFx';
 import { TopNavBar, type RouteView } from './components/bento/PageNav';
 import { HomeBentoPage } from './components/bento/HomeBentoPage';
 import { WorkProjectsPage } from './components/bento/WorkProjectsPage';
@@ -47,6 +48,9 @@ const App: React.FC = () => {
     typeof window !== 'undefined' ? parseHashToRoute(window.location.hash) : { page: 'home' }
   );
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
+  useScrollReveal('#main');
 
   useEffect(() => {
     const onHashChange = () => {
@@ -83,6 +87,12 @@ const App: React.FC = () => {
 
   return (
     <div className="bento-grid-bg min-h-[100dvh] px-3 pt-5 pb-8 text-ink sm:px-5 sm:pt-8 sm:pb-10 xl:px-8 xl:pt-10 xl:pb-12">
+      <motion.div
+        aria-hidden="true"
+        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-brand"
+        style={{ scaleX: progress }}
+      />
+
       <TopNavBar
         currentRoute={route}
         onNavigate={handleNavigate}

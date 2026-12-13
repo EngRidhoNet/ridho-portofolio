@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { SubpageNavBar, type RouteView } from './PageNav';
-import { projectCaseStudies } from '../../data/portfolioData';
+import { projectCaseStudies, storeReleases } from '../../data/portfolioData';
+import { useTilt } from '../../hooks/useMotionFx';
+import { StoreBadges } from './StoreBadges';
 import { playSoftClick } from '../../utils/sound';
 import { Award, ExternalLink } from 'lucide-react';
 
@@ -9,11 +12,33 @@ interface ProjectDetailPageProps {
   onNavigate: (route: RouteView) => void;
 }
 
+const Chapter = ({ n, label, tone = 'muted' }: { n: string; label: string; tone?: 'muted' | 'surface' }) => (
+  <span
+    className={`inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider ${
+      tone === 'muted' ? 'text-ink-soft' : 'opacity-75'
+    }`}
+  >
+    <span className="rounded-full bg-brand px-1.5 py-px text-[9.5px] font-bold text-white">{n}</span>
+    {label}
+  </span>
+);
+
 export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNavigate }) => {
   const project =
     projectCaseStudies.find((p) => p.slug === slug) || projectCaseStudies[0];
   const nextProject =
     projectCaseStudies.find((p) => p.slug === project.nextSlug) || projectCaseStudies[0];
+  const release = storeReleases.find((r) => r.caseSlug === project.slug);
+
+  const artifactRef = useRef<HTMLElement>(null);
+  const tiltRef = useTilt<HTMLDivElement>(6);
+  const { scrollYProgress } = useScroll({
+    target: artifactRef,
+    offset: ['start end', 'end start'],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], ['-12%', '12%']);
+  const titleY = useTransform(scrollYProgress, [0, 1], [24, -24]);
+
 
   return (
     <div className="mx-auto max-w-[1024px]">
@@ -49,6 +74,18 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
           <p className="mt-4 max-w-2xl text-base leading-relaxed opacity-85">
             {project.summary}
           </p>
+          {release && (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <StoreBadges
+                appStoreUrl={release.appStoreUrl}
+                playStoreUrl={release.playStoreUrl}
+                inReview={release.status === 'review'}
+              />
+              <span className="font-mono text-[10.5px] font-semibold opacity-70">
+                Currently shipping · {release.version}
+              </span>
+            </div>
+          )}
 
           {/* 4-column Metadata Grid */}
           <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
@@ -93,26 +130,36 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Visual Artifact Mark (col-span-7) */}
         <figure
+          ref={artifactRef}
           className="bento-card col-span-1 flex min-h-[320px] flex-col justify-between p-5 sm:p-7 md:col-span-7"
           style={{ backgroundColor: project.surface, color: '#1d2330' }}
         >
-          <div className="relative flex min-h-[250px] flex-1 -rotate-1 flex-col justify-between overflow-hidden rounded-2xl border-[6px] border-[#1d2330] bg-white/75 p-6 shadow-[0_14px_0_rgba(29,35,48,0.12)]">
+          <div className="-rotate-1 flex flex-1">
+          <div
+            ref={tiltRef}
+            className="tilt-card relative flex min-h-[250px] flex-1 flex-col justify-between overflow-hidden rounded-2xl border-[6px] border-[#1d2330] bg-white/75 p-6 shadow-[0_14px_0_rgba(29,35,48,0.12)]"
+          >
             {project.image && (
-              <img
+              <motion.img
                 src={project.image}
                 alt={project.title}
-                className="absolute inset-0 h-full w-full object-cover opacity-20"
+                style={{ y: imageY }}
+                className="absolute inset-x-0 -top-[14%] h-[128%] w-full object-cover opacity-20"
               />
             )}
             <span className="relative z-10 font-mono text-xs font-semibold uppercase tracking-widest opacity-70">
               {project.initials} · {project.number}
             </span>
-            <strong className="relative z-10 max-w-[9ch] text-[clamp(2.1rem,5vw,3.9rem)] font-semibold leading-[0.95] tracking-tight">
+            <motion.strong
+              style={{ y: titleY }}
+              className="relative z-10 max-w-[9ch] text-[clamp(2.1rem,5vw,3.9rem)] font-semibold leading-[0.95] tracking-tight"
+            >
               {project.title}
-            </strong>
+            </motion.strong>
             <span className="relative z-10 font-mono text-xs font-medium opacity-75">
               {project.category}
             </span>
+          </div>
           </div>
           <figcaption className="mt-3 font-mono text-[10.5px] uppercase tracking-wider opacity-75">
             Project artifact / engineering case study
@@ -122,9 +169,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
         {/* Overview (col-span-5) */}
         <article className="bento-card col-span-1 flex flex-col justify-between p-6 sm:p-8 md:col-span-5">
           <div>
-            <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-soft">
-              Overview
-            </span>
+            <Chapter n="01" label="Overview" />
             <h2 className="mt-3 text-2xl font-semibold leading-tight text-ink">
               The shape of the project.
             </h2>
@@ -137,9 +182,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Problem (col-span-7, sky blue) */}
         <article className="bento-card surface-sky col-span-1 p-6 sm:p-8 md:col-span-7">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider opacity-75">
-            Problem
-          </span>
+          <Chapter n="02" label="The problem" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">
             The problem worth solving.
           </h2>
@@ -148,18 +191,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Contribution (col-span-5, pink) */}
         <article className="bento-card surface-pink col-span-1 p-6 sm:p-8 md:col-span-5">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider opacity-75">
-            My role
-          </span>
+          <Chapter n="03" label="My role" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">Where I contributed.</h2>
           <p className="mt-4 text-sm leading-relaxed opacity-85">{project.contribution}</p>
         </article>
 
         {/* User Flow (col-span-12) */}
         <article className="bento-card col-span-1 p-6 sm:p-8 md:col-span-12">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-soft">
-            User &amp; Data Flow
-          </span>
+          <Chapter n="04" label="User & data flow" />
           <h2 className="mt-2 text-2xl font-semibold leading-tight text-ink">
             How the product moves.
           </h2>
@@ -167,8 +206,17 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
             {project.flow.map((step, idx) => (
               <li
                 key={step.label}
-                className="rounded-2xl border border-line-bento bg-page p-5"
+                data-reveal-item
+                className="relative rounded-2xl border border-line-bento bg-page p-5"
               >
+                {idx < project.flow.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1/2 -right-3.5 z-10 hidden size-6 -translate-y-1/2 place-items-center rounded-full bg-brand text-xs text-white md:grid"
+                  >
+                    →
+                  </span>
+                )}
                 <span className="font-mono text-xs font-bold text-brand">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
@@ -183,9 +231,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Key Challenges (col-span-7) */}
         <article className="bento-card col-span-1 p-6 sm:p-8 md:col-span-7">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-soft">
-            Key challenges
-          </span>
+          <Chapter n="05" label="Key challenges" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight text-ink">
             What made it difficult.
           </h2>
@@ -198,9 +244,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Engineering Decisions (col-span-5, sun) */}
         <article className="bento-card surface-sun col-span-1 p-6 sm:p-8 md:col-span-5">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider opacity-75">
-            Engineering decisions
-          </span>
+          <Chapter n="06" label="Engineering decisions" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">
             The trade-offs I made.
           </h2>
@@ -213,9 +257,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* System Architecture (col-span-12) */}
         <article className="bento-card col-span-1 p-6 sm:p-8 md:col-span-12">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-soft">
-            Architecture / technical approach
-          </span>
+          <Chapter n="07" label="Architecture" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight text-ink">
             How the system holds together.
           </h2>
@@ -248,9 +290,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Tech Stack (col-span-5, sky) */}
         <article className="bento-card surface-sky col-span-1 p-6 sm:p-8 md:col-span-5">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider opacity-75">
-            Tech stack
-          </span>
+          <Chapter n="08" label="Tech stack" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">
             The tools that carried it.
           </h2>
@@ -268,9 +308,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Outcome / Learnings (col-span-7, pink) */}
         <article className="bento-card surface-pink col-span-1 p-6 sm:p-8 md:col-span-7">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider opacity-75">
-            Outcome / learnings
-          </span>
+          <Chapter n="09" label="Outcome" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">What happened next.</h2>
           <p className="mt-4 text-sm leading-relaxed opacity-90">{project.outcome}</p>
         </article>

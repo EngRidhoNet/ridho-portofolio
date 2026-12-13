@@ -220,6 +220,101 @@ body {
   animation: cursor-blink 850ms steps(1, end) infinite;
 }
 
+/* ───────── Motion layer ───────── */
+
+/* Scroll reveal: uses the standalone `translate`/`scale` properties so it
+   composes with the existing hover `transform` on cards. */
+[data-reveal] {
+  transition:
+    transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 350ms ease,
+    border-color 250ms ease,
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    translate 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    scale 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+}
+[data-reveal='pending'] {
+  opacity: 0;
+  translate: 0 28px;
+  scale: 0.985;
+}
+[data-reveal='in'] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* Pointer parallax: parent sets --mx/--my, each layer sets its own --depth. */
+.parallax-layer {
+  translate: calc(var(--mx, 0) * var(--depth, 10) * 1px) calc(var(--my, 0) * var(--depth, 10) * 1px);
+  /* keep the hover `transform` easing the cards already had */
+  transition:
+    translate 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: translate;
+}
+
+/* Hover tilt with a soft glare */
+.tilt-card {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 350ms ease;
+}
+.tilt-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.45),
+    transparent 55%
+  );
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.tilt-card:hover::after {
+  opacity: 1;
+}
+
+/* Soft idle bob for floating objects */
+@keyframes idle-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+.idle-float {
+  animation: idle-float 5.5s ease-in-out infinite;
+}
+
+/* Live status pulse */
+@keyframes live-ping {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  80%, 100% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+}
+.live-dot {
+  animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='pending'] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+  .parallax-layer,
+  .idle-float {
+    translate: none !important;
+    animation: none !important;
+  }
+  .tilt-card {
+    transform: none !important;
+  }
+  .live-dot {
+    animation: none;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

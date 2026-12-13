@@ -129,6 +129,146 @@ export const awardsMarqueeItems = [
   { name: 'Future AI Indonesia', initial: 'AI' },
 ];
 
+export interface StoreRelease {
+  id: string;
+  name: string;
+  tagline: string;
+  initials: string;
+  version: string;
+  status: 'live' | 'review';
+  surface: string;
+  caseSlug?: string;
+  appStoreUrl?: string;
+  playStoreUrl?: string;
+}
+
+/** Apps I have personally shipped through App Store Connect / Google Play. */
+export const storeReleases: StoreRelease[] = [
+  {
+    id: 'flooty',
+    name: 'Flooty',
+    tagline: 'Surplus food rescue marketplace',
+    initials: 'FL',
+    version: 'iOS 1.0.25',
+    status: 'live',
+    surface: '#bfe8db',
+    caseSlug: 'flooty',
+    appStoreUrl: 'https://apps.apple.com/app/id6798545497',
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=com.flooty.id',
+  },
+  {
+    id: 'clova',
+    name: 'Clova',
+    tagline: 'AI digital wardrobe',
+    initials: 'CL',
+    version: 'iOS 1.1.0',
+    status: 'live',
+    surface: '#ffb743',
+    caseSlug: 'clova',
+    appStoreUrl: 'https://apps.apple.com/app/id6815253554',
+  },
+  {
+    id: 'bridge',
+    name: 'Bridge',
+    tagline: 'Remote desktop for Mac',
+    initials: 'BR',
+    version: 'iOS 1.1.2',
+    status: 'live',
+    surface: '#dbe8f5',
+    caseSlug: 'macbridge',
+    appStoreUrl: 'https://apps.apple.com/app/id6829405501',
+  },
+  {
+    id: 'myhalaqoh',
+    name: 'MyHalaqoh',
+    tagline: 'Halaqoh learning companion',
+    initials: 'MH',
+    version: 'iOS 1.1.2',
+    status: 'live',
+    surface: '#cfe2d0',
+    appStoreUrl: 'https://apps.apple.com/app/id6820783662',
+  },
+  {
+    id: 'everus',
+    name: 'Everus',
+    tagline: 'Couple travel journal',
+    initials: 'EV',
+    version: 'iOS 1.0.2',
+    status: 'review',
+    surface: '#f4cbca',
+  },
+];
+
+export interface StoryChapter {
+  id: string;
+  index: string;
+  year: string;
+  title: string;
+  body: string;
+  proof: string;
+  surface: string;
+  route?: { page: 'work' | 'awards' | 'writing' | 'about' } | { page: 'project-detail'; slug: string };
+}
+
+/** The narrative spine of the homepage: how the work actually unfolded. */
+export const storyChapters: StoryChapter[] = [
+  {
+    id: 'curious',
+    index: '01',
+    year: '2023',
+    title: 'It started with curiosity.',
+    body:
+      'A student at UIN Malang who kept asking “how does this actually work?” — reading papers, earning AI certifications, and turning coursework into published research on mosque management systems.',
+    proof: 'Teladan Scholar · 3.87 GPA · Jurnal SISFO',
+    surface: '#dbe8f5',
+    route: { page: 'about' },
+  },
+  {
+    id: 'industry',
+    index: '02',
+    year: '2024',
+    title: 'Then I learned how real teams ship.',
+    body:
+      'Internships at BTPN Syariah and Venturo taught me that software is mostly people, process, and patience — banking systems one quarter, agile delivery the next.',
+    proof: 'BTPN Syariah · Venturo · Syabab Dev',
+    surface: '#cfe2d0',
+    route: { page: 'about' },
+  },
+  {
+    id: 'compete',
+    index: '03',
+    year: 'Nov 2024',
+    title: 'I tested ideas under pressure.',
+    body:
+      'Hackathons and paper competitions became my lab: Angkutkita reached the Top 10 at Google HackFest, and AURA+ — AI therapy for children with autism — took 1st Runner Up internationally.',
+    proof: 'Top 10 HackFest · 1st Runner Up Intl.',
+    surface: '#ffb743',
+    route: { page: 'awards' },
+  },
+  {
+    id: 'teach',
+    index: '04',
+    year: '2025',
+    title: 'I started giving it back.',
+    body:
+      'Founding Future AI Indonesia and teaching at Ruangguru turned what I learned into rooms full of people learning it too — 500+ community members, 100+ developers taught.',
+    proof: 'Future AI Indonesia · Ruangguru',
+    surface: '#f4cbca',
+    route: { page: 'about' },
+  },
+  {
+    id: 'ship',
+    index: '05',
+    year: '2025 — Now',
+    title: 'Now I ship products people install.',
+    body:
+      'Flooty, Clova, Bridge and MyHalaqoh are live on the App Store — Flooty on Google Play too — with Everus on its way. Alongside them: GuardBench and CosmosMotion, open-sourced for everyone.',
+    proof: '4 apps live · 1 in review · 90+ repos',
+    surface: '#bfe8db',
+    route: { page: 'work' },
+  },
+];
+
 export const galleryHighlights: GalleryHighlight[] = [
   {
     id: 'flooty',

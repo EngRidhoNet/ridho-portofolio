@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { RouteView } from './PageNav';
 import { galleryHighlights } from '../../data/portfolioData';
 import { playPianoNote, playSoftClick } from '../../utils/sound';
+import { useCountUp, usePointerParallax } from '../../hooks/useMotionFx';
+import { StoryChapters } from './StoryChapters';
+import { AppShelf } from './AppShelf';
 import { Github, Linkedin, Mail, FileText, ArrowUpRight, Sparkles, Globe, Code2 } from 'lucide-react';
 
 interface HomeBentoPageProps {
@@ -19,7 +23,38 @@ interface FloatingNote {
   rotation: string;
 }
 
+const heroPhrases = [
+  'building from idea to production.',
+  'from research paper to App Store.',
+  'from classroom to community.',
+  'from Malang, shipping worldwide.',
+];
+
+const Stat: React.FC<{ end: number; suffix: string; label: string }> = ({ end, suffix, label }) => {
+  const [ref, value] = useCountUp<HTMLDivElement>(end);
+  return (
+    <div ref={ref} className="rounded-xl border border-line-bento bg-page p-3">
+      <div className="text-lg font-bold tabular-nums text-ink">
+        {value}
+        {suffix}
+      </div>
+      <div className="font-mono text-[10px] uppercase text-ink-soft">{label}</div>
+    </div>
+  );
+};
+
 export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
+  const sceneRef = usePointerParallax<HTMLElement>();
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setPhraseIndex((i) => (i + 1) % heroPhrases.length),
+      3200
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+
   const [notes, setNotes] = useState<FloatingNote[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [isGalleryPaused, setIsGalleryPaused] = useState(false);
@@ -69,7 +104,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
   const currentSlide = galleryHighlights[galleryIndex];
 
   return (
-    <section className="mx-auto max-w-[1024px]" aria-labelledby="intro-title">
+    <section ref={sceneRef} className="mx-auto max-w-[1024px]" aria-labelledby="intro-title">
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12 md:gap-4 xl:gap-[1.15rem]">
         {/* Tile 1: Intro Hero Card (col-span-7) */}
         <article
@@ -115,7 +150,20 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               <span className="mt-[0.62em] block text-[0.44em] font-medium leading-[1.14] text-ink-soft">
                 Full Stack &amp; AI Engineer
                 <br />
-                building from idea to production.
+                <span className="relative block h-[1.14em] overflow-hidden">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={phraseIndex}
+                      className="absolute inset-x-0 top-0 block whitespace-nowrap"
+                      initial={{ y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      exit={{ y: '-100%', opacity: 0 }}
+                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      {heroPhrases[phraseIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
               </span>
             </h1>
 
@@ -137,7 +185,8 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               }}
             />
             <img
-              className="h-full w-full object-cover object-center saturate-95 transition-transform duration-700 ease-out group-hover:scale-105"
+              className="parallax-layer h-full w-full scale-[1.06] object-cover object-center saturate-95 transition-transform duration-700 ease-out group-hover:scale-[1.1]"
+              style={{ '--depth': -9 } as React.CSSProperties}
               src="/assets/profile.jpeg"
               alt="Ridho Aulia Rahman"
             />
@@ -211,11 +260,12 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
             </span>
           </div>
           <div
-            className="pointer-events-none absolute right-[-8%] bottom-[-8%] w-[52%] translate-x-6 translate-y-[32%] -rotate-[20deg] transition-transform duration-500 ease-out group-hover:translate-x-0 group-hover:-translate-y-4 group-hover:-rotate-[4deg] group-hover:scale-110"
+            className="parallax-layer pointer-events-none absolute right-[-8%] bottom-[-8%] w-[52%] translate-x-6 translate-y-[32%] -rotate-[20deg] transition-transform duration-500 ease-out group-hover:translate-x-0 group-hover:-translate-y-4 group-hover:-rotate-[4deg] group-hover:scale-110"
+            style={{ '--depth': 14 } as React.CSSProperties}
             aria-hidden="true"
           >
             <img
-              className="block h-auto w-full drop-shadow-[0_18px_16px_rgba(29,35,48,0.2)]"
+              className="idle-float block h-auto w-full drop-shadow-[0_18px_16px_rgba(29,35,48,0.2)]"
               src="/assets/macbook.svg"
               alt=""
             />
@@ -251,7 +301,8 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
             </span>
           </div>
           <img
-            className="pointer-events-none absolute right-[-4%] bottom-[-1.75rem] w-[42%] rotate-[8deg] drop-shadow-[0_18px_16px_rgba(29,35,48,0.2)] transition-transform duration-500 ease-out group-hover:-translate-x-4 group-hover:-translate-y-6 group-hover:rotate-[4deg] group-hover:scale-110"
+            style={{ '--depth': 18 } as React.CSSProperties}
+            className="parallax-layer pointer-events-none absolute right-[-4%] bottom-[-1.75rem] w-[42%] rotate-[8deg] drop-shadow-[0_18px_16px_rgba(29,35,48,0.2)] transition-transform duration-500 ease-out group-hover:-translate-x-4 group-hover:-translate-y-6 group-hover:rotate-[4deg] group-hover:scale-110"
             src="/assets/trophy.png"
             alt=""
           />
@@ -281,7 +332,8 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
             </b>
           </span>
           <img
-            className="pointer-events-none absolute right-[-9%] bottom-[-52%] w-[48%] rotate-[10deg] drop-shadow-[0_18px_16px_rgba(29,35,48,0.22)] transition duration-500 ease-out group-hover:-translate-x-10 group-hover:-translate-y-9 group-hover:rotate-[5deg] group-hover:scale-90 md:right-[-11%] md:bottom-[-55%] md:w-[52%]"
+            style={{ '--depth': 12 } as React.CSSProperties}
+            className="parallax-layer pointer-events-none absolute right-[-9%] bottom-[-52%] w-[48%] rotate-[10deg] drop-shadow-[0_18px_16px_rgba(29,35,48,0.22)] transition duration-500 ease-out group-hover:-translate-x-10 group-hover:-translate-y-9 group-hover:rotate-[5deg] group-hover:scale-90 md:right-[-11%] md:bottom-[-55%] md:w-[52%]"
             src="/assets/notebook.svg"
             alt=""
           />
@@ -303,11 +355,12 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
           </div>
 
           <div
-            className="pointer-events-none absolute right-[-4%] bottom-[8%] h-[60%] w-[58%] -rotate-[5deg] transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-translate-y-1.5 group-hover:rotate-[2deg] md:right-[3%] md:w-[41%]"
+            style={{ '--depth': 16 } as React.CSSProperties}
+            className="parallax-layer pointer-events-none absolute right-[-4%] bottom-[8%] h-[60%] w-[58%] -rotate-[5deg] transition-transform duration-500 ease-out group-hover:-translate-x-2 group-hover:-translate-y-1.5 group-hover:rotate-[2deg] md:right-[3%] md:w-[41%]"
             aria-hidden="true"
           >
             <img
-              className="h-auto w-full drop-shadow-[12px_15px_0_rgba(29,35,48,0.1)]"
+              className="idle-float h-auto w-full drop-shadow-[12px_15px_0_rgba(29,35,48,0.1)]"
               src="/assets/piano.svg"
               alt=""
             />
@@ -416,6 +469,10 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
           </div>
         </article>
       </div>
+
+      {/* Narrative spine: chapters → proof on the stores */}
+      <StoryChapters onNavigate={onNavigate} />
+      <AppShelf onNavigate={onNavigate} />
 
       {/* Live Products & Open Source Dock Strip */}
       <section
@@ -594,18 +651,9 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="my-4 grid grid-cols-3 gap-2.5">
-            <div className="rounded-xl border border-line-bento bg-page p-3">
-              <div className="text-lg font-bold text-ink">4+ Live</div>
-              <div className="font-mono text-[10px] uppercase text-ink-soft">SaaS &amp; Apps</div>
-            </div>
-            <div className="rounded-xl border border-line-bento bg-page p-3">
-              <div className="text-lg font-bold text-ink">90+</div>
-              <div className="font-mono text-[10px] uppercase text-ink-soft">GitHub Repos</div>
-            </div>
-            <div className="rounded-xl border border-line-bento bg-page p-3">
-              <div className="text-lg font-bold text-ink">500+</div>
-              <div className="font-mono text-[10px] uppercase text-ink-soft">AI Community</div>
-            </div>
+            <Stat end={4} suffix=" live" label="Store apps" />
+            <Stat end={90} suffix="+" label="GitHub Repos" />
+            <Stat end={500} suffix="+" label="AI Community" />
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
