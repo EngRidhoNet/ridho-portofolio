@@ -6,21 +6,27 @@ const KEY = 'ridho-view';
 
 export const townAvailable = () => hasWebGL();
 
-/** The town, unless the visitor chose otherwise, asked for less motion, or can't run it. */
+/**
+ * Every visit starts in the town. The exceptions are visitors whose system asks for
+ * less motion, browsers that can't run it, and a choice made earlier in this tab.
+ */
 export function initialView(): View {
   if (!hasWebGL()) return 'simple';
   try {
-    const stored = localStorage.getItem(KEY);
-    if (stored === 'town' || stored === 'simple') return stored;
+    // Choices used to be kept for good, which locked people out of the town.
+    localStorage.removeItem(KEY);
+    const chosen = sessionStorage.getItem(KEY);
+    if (chosen === 'town' || chosen === 'simple') return chosen;
   } catch {
     // Storage blocked: fall through to the default.
   }
   return prefersReducedMotion() ? 'simple' : 'town';
 }
 
+/** Lasts as long as the tab, so a reload keeps the choice and a new visit starts fresh. */
 export function rememberView(view: View) {
   try {
-    localStorage.setItem(KEY, view);
+    sessionStorage.setItem(KEY, view);
   } catch {
     // Not remembered, still applied for this visit.
   }
