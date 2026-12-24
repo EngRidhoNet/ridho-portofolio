@@ -4,7 +4,8 @@ import type { RouteView } from './PageNav';
 import { galleryHighlights, storeReleases } from '../../data/portfolioData';
 import { playPianoNote, playSoftClick } from '../../utils/sound';
 import { useCountUp, usePointerParallax } from '../../hooks/useMotionFx';
-import { StoryChapters } from './StoryChapters';
+import { StoryJourney } from './StoryJourney';
+import { HeroGuide } from './HeroGuide';
 import { AppShelf } from './AppShelf';
 import { Github, Linkedin, Mail, FileText, ArrowUpRight, Sparkles, Globe, Code2 } from 'lucide-react';
 
@@ -25,7 +26,7 @@ interface FloatingNote {
 
 const heroPhrases = [
   'building from idea to production.',
-  'from research paper to App Store.',
+  'from paper to the App Store.',
   'from classroom to community.',
   'from Malang, shipping worldwide.',
 ];
@@ -212,6 +213,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               ))}
             </div>
           </figure>
+          <HeroGuide />
         </article>
 
         {/* Tile 2: Spotify Embed Card (col-span-5) */}
@@ -471,7 +473,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Narrative spine: chapters → proof on the stores */}
-      <StoryChapters onNavigate={onNavigate} />
+      <StoryJourney onNavigate={onNavigate} />
       <AppShelf onNavigate={onNavigate} />
 
       {/* Live Products & Open Source Dock Strip */}

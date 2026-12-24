@@ -228,6 +228,11 @@ export interface StoryChapter {
   title: string;
   body: string;
   proof: string;
+  /** Button that plays with the island's main object. */
+  action: string;
+  /** The extra story that object reveals. */
+  discovery: string;
+  routeLabel: string;
   surface: string;
   route?: { page: 'work' | 'awards' | 'writing' | 'about' } | { page: 'project-detail'; slug: string };
 }
@@ -242,6 +247,10 @@ export const storyChapters: StoryChapter[] = [
     body:
       'A student at UIN Malang who kept asking “how does this actually work?” — reading papers, earning AI certifications, and turning coursework into published research on mosque management systems.',
     proof: 'Teladan Scholar · 3.87 GPA · Jurnal SISFO',
+    action: 'Open the book',
+    discovery:
+      'The mosque is my first paper. Published in Jurnal SISFO in 2024, it shows how Agile sprints can help run a community institution, tested on a real mosque management platform.',
+    routeLabel: 'More about me',
     surface: '#dbe8f5',
     route: { page: 'about' },
   },
@@ -253,6 +262,10 @@ export const storyChapters: StoryChapter[] = [
     body:
       'Internships at BTPN Syariah and Venturo taught me that software is mostly people, process, and patience — banking systems one quarter, agile delivery the next.',
     proof: 'BTPN Syariah · Venturo · Syabab Dev',
+    action: 'Turn the lights on',
+    discovery:
+      'January to April at BTPN Syariah: banking APIs and secure sign-in. July to October at Venturo: running sprints for three projects at once, with teams of 5 to 8 engineers.',
+    routeLabel: 'See my experience',
     surface: '#cfe2d0',
     route: { page: 'about' },
   },
@@ -264,6 +277,10 @@ export const storyChapters: StoryChapter[] = [
     body:
       'Hackathons and paper competitions became my lab: Angkutkita reached the Top 10 at Google HackFest, and AURA+ — AI therapy for children with autism — took 1st Runner Up internationally.',
     proof: 'Top 10 HackFest · 1st Runner Up Intl.',
+    action: 'Lift the trophy',
+    discovery:
+      'The bus on the ring road is Angkutkita: live fleet tracking and route optimisation on Go microservices. It put us in the national Top 10 at Google HackFest.',
+    routeLabel: 'See the awards',
     surface: '#ffb743',
     route: { page: 'awards' },
   },
@@ -275,6 +292,10 @@ export const storyChapters: StoryChapter[] = [
     body:
       'Founding Future AI Indonesia and teaching at Ruangguru turned what I learned into rooms full of people learning it too — 500+ community members, 100+ developers taught.',
     proof: 'Future AI Indonesia · Ruangguru',
+    action: 'Wake the class up',
+    discovery:
+      'Before Future AI Indonesia had 500 members, I was leading 50 student researchers at Data Science Enthusiasts Maliki. Now I also teach programming to 100+ students at Ruangguru.',
+    routeLabel: 'More about me',
     surface: '#f4cbca',
     route: { page: 'about' },
   },
@@ -286,6 +307,10 @@ export const storyChapters: StoryChapter[] = [
     body:
       'Flooty, Clova, Bridge, MyHalaqoh and Everus are live on the App Store — Flooty on Google Play too. Alongside them: GuardBench and CosmosMotion, open-sourced for everyone.',
     proof: '5 apps on the App Store · 90+ repos',
+    action: 'Flip the phones',
+    discovery:
+      'Left to right: Flooty, Clova, Bridge, MyHalaqoh and Everus. Those are the real screens. Keep scrolling and you can pick one up.',
+    routeLabel: 'See all projects',
     surface: '#bfe8db',
     route: { page: 'work' },
   },
