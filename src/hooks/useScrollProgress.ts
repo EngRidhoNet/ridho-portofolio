@@ -38,26 +38,6 @@ export const experiences: Experience[] = [
     ]
   },
   {
-    company: 'Future AI Indonesia',
-    role: 'Founder',
-    period: 'Jul 2025 - Present',
-    location: 'Malang, Indonesia',
-    achievements: [
-      'Leading AI innovation initiatives in Indonesia',
-      'Building community for AI enthusiasts and practitioners'
-    ]
-  },
-  {
-    company: 'Syabab Dev',
-    role: 'Web Developer',
-    period: 'Oct 2024 - Present',
-    location: 'Malang, Indonesia',
-    achievements: [
-      'Developing web applications for various clients',
-      'Ensuring code quality and best practices'
-    ]
-  },
-  {
     company: 'Venturo Professional Programmer',
     role: 'Project Manager Intern',
     period: 'Jul 2024 - Oct 2024',

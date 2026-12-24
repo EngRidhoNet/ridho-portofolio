@@ -134,7 +134,6 @@ export const awardsMarqueeItems = [
   { name: 'UIN Malang', icon: '/assets/uin-malang.png' },
   { name: 'Jurnal SISFO', initial: 'JS' },
   { name: 'JIKI', initial: 'JI' },
-  { name: 'Future AI Indonesia', initial: 'AI' },
 ];
 
 export interface StoreRelease {
@@ -306,8 +305,8 @@ export const storyChapters: StoryChapter[] = [
     year: '2025',
     title: 'I started giving it back.',
     body:
-      'I founded Future AI Indonesia to make AI easier to learn, led the data science community on campus, and spent most of 2025 teaching kids and teenagers to code at Ruangguru.',
-    proof: 'Future AI Indonesia · Ruangguru',
+      'I led the data science community on campus, and spent most of 2025 teaching kids and teenagers to code at Ruangguru.',
+    proof: 'Ruangguru · Data Science Enthusiasts Maliki',
     action: 'Wake the class up',
     discovery:
       'At Ruangguru the youngest class started with Scratch Jr, middle school built phone apps with MIT App Inventor, and high school wrote Python.',
@@ -1380,22 +1379,6 @@ export const careerEntries: CareerEntry[] = [
     ],
   },
   {
-    id: 'future-ai',
-    role: 'Founder',
-    organization: 'Future AI Indonesia',
-    initial: 'FA',
-    employmentType: 'Founder',
-    workMode: 'AI Initiative',
-    period: 'Jul 2025 — Present',
-    location: 'Malang, Indonesia',
-    surface: '#ffb743',
-    highlights: [
-      'Founded Future AI, a learning platform and YouTube channel that raises AI literacy in Indonesia.',
-      'Making tutorials, articles and hands-on projects about AI, machine learning and web technology.',
-      'Growing an online community for young people who want to work in AI and computer science.',
-    ],
-  },
-  {
     id: 'noxio',
     role: 'Fullstack Developer',
     organization: 'PT Noxio Group Teknologi',
@@ -1425,21 +1408,6 @@ export const careerEntries: CareerEntry[] = [
       'Taught coding at three levels: Scratch Jr in elementary school, MIT App Inventor in middle school, and Python in high school.',
       'Designed interactive lessons that balance theory with practice.',
       'Helped students build real projects and present them.',
-    ],
-  },
-  {
-    id: 'syabab-dev',
-    role: 'Web Developer',
-    organization: 'Syabab Dev',
-    initial: 'SD',
-    employmentType: 'Contract',
-    workMode: 'Malang',
-    period: 'Oct 2024 — Present',
-    location: 'Malang, Indonesia',
-    surface: '#e8dff2',
-    highlights: [
-      'Delivering modern, responsive web applications for diverse client industries.',
-      'Collaborating closely with UI/UX designers and project managers.',
     ],
   },
   {

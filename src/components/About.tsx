@@ -16,7 +16,6 @@ const About: React.FC = () => {
   const highlights = [
     { icon: Building2, title: 'Hospital Penawar', subtitle: 'Web Developer', color: 'from-blue-500 to-cyan-500' },
     { icon: BookOpen, title: 'Ruangguru', subtitle: 'Coding Educator', color: 'from-purple-500 to-pink-500' },
-    { icon: Rocket, title: 'Future AI Indonesia', subtitle: 'Founder & CEO', color: 'from-orange-500 to-red-500' },
     { icon: GraduationCap, title: 'GPA 3.87', subtitle: 'Academic Excellence', color: 'from-green-500 to-teal-500' }
   ];
 
@@ -166,8 +165,7 @@ const About: React.FC = () => {
                 transition={{ delay: 0.3 }}
                 className="text-gray-400 leading-relaxed"
               >
-                As the founder of <span className="text-purple-400 font-medium">Future AI Indonesia</span>, 
-                I'm dedicated to advancing AI technology and education. My journey includes published research papers, 
+                My journey includes published research papers, 
                 recognition in international competitions, and building solutions that impact thousands of users.
               </motion.p>
 

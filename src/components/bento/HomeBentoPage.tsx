@@ -344,13 +344,13 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
           <div className="relative z-10 max-w-[60%]">
             <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider opacity-75">
               <Sparkles className="size-3" />
-              Founder @ Future AI Indonesia · Educator
+              Engineer · Educator
             </span>
             <h2 className="mt-2 max-w-[13ch] text-[clamp(1.45rem,2.35vw,2.25rem)] font-medium leading-[1.05]">
               Architecture is the score. Clean code is harmony.
             </h2>
             <p className="mt-2 hidden text-xs leading-relaxed opacity-80 sm:block">
-              Founder of Future AI Indonesia. Taught kids and teenagers to code at Ruangguru.
+              Taught kids and teenagers to code at Ruangguru, and led the data science community at UIN Malang.
             </p>
           </div>
 

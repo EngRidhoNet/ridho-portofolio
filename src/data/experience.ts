@@ -42,32 +42,6 @@ export const experiences: Experience[] = [
     ]
   },
   {
-    company: 'Future AI Indonesia',
-    role: 'Founder & CEO',
-    period: 'Jul 2025 - Present',
-    location: 'Malang, Indonesia',
-    achievements: [
-      'Leading AI innovation initiatives in Indonesia',
-      'Building community for AI enthusiasts with 500+ members',
-      'Organizing workshops and seminars on AI/ML technologies',
-      'Collaborating with universities for AI research projects',
-      'Developing AI-powered solutions for local businesses'
-    ]
-  },
-  {
-    company: 'Syabab Dev',
-    role: 'Web Developer',
-    period: 'Oct 2024 - Present',
-    location: 'Malang, Indonesia',
-    achievements: [
-      'Developing responsive web applications for various clients',
-      'Implementing modern UI/UX designs with attention to detail',
-      'Ensuring code quality and following best practices',
-      'Collaborating with designers and project managers',
-      'Delivering projects on time with high client satisfaction'
-    ]
-  },
-  {
     company: 'Venturo Professional Programmer',
     role: 'Project Manager Intern',
     period: 'Jul 2024 - Oct 2024',

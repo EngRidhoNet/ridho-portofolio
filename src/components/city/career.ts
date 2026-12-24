@@ -6,7 +6,6 @@ const career = (id: string) => careerEntries.find((c) => c.id === id)!;
 export const FLOORS = [
   'btpn-syariah',
   'venturo',
-  'syabab-dev',
   'noxio',
   'hospital-penawar',
   'upwork',
@@ -16,5 +15,5 @@ export const FLOORS = [
 export const FLOOR_H = 1.4;
 
 /** People I have taught and led: these belong to the classroom rather than the office. */
-export const CLASSES = ['ruangguru', 'future-ai', 'dse-maliki'].map(career);
+export const CLASSES = ['ruangguru', 'dse-maliki'].map(career);
 

@@ -108,7 +108,7 @@ export const Office: React.FC<{ floor?: string; open: boolean; go: (hash: string
           </Moving>
         ))}
       </group>
-      <Sign text="Eight floors, one job each" position={[0, FLOORS.length * FLOOR_H + 0.95, 1.4]} width={4} height={0.55} />
+      <Sign text="Seven floors, one job each" position={[0, FLOORS.length * FLOOR_H + 0.95, 1.4]} width={4} height={0.55} />
     </Plot>
   );
 };

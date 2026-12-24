@@ -205,7 +205,7 @@ export const Classroom: React.FC<{ open: boolean; wiped: number; go: (hash: stri
       ))}
       <Board active={open} wiped={wiped} onEnter={() => go('#teaching')} onStroke={cheer} />
       {!open && <Tap size={[9, 1.6, 3.6]} position={[0, 0.2, 0.6]} onTap={() => { cheer(); go('#teaching'); }} />}
-      <Sign text="Future AI Indonesia" position={[0, 4.95, -2.8]} width={3.8} height={0.6} background="#d98a87" />
+      <Sign text="Ruangguru" position={[0, 4.95, -2.8]} width={2.6} height={0.6} background="#d98a87" />
     </Plot>
   );
 };
