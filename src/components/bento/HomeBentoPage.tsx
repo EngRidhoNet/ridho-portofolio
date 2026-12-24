@@ -4,8 +4,7 @@ import type { RouteView } from './PageNav';
 import { galleryHighlights, storeReleases } from '../../data/portfolioData';
 import { playPianoNote, playSoftClick } from '../../utils/sound';
 import { useCountUp, usePointerParallax } from '../../hooks/useMotionFx';
-import { StoryJourney } from './StoryJourney';
-import { HeroGuide } from './HeroGuide';
+import { StoryChapters } from './StoryChapters';
 import { AppShelf } from './AppShelf';
 import { Github, Linkedin, Mail, FileText, ArrowUpRight, Sparkles, Globe, Code2 } from 'lucide-react';
 
@@ -213,7 +212,6 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               ))}
             </div>
           </figure>
-          <HeroGuide />
         </article>
 
         {/* Tile 2: Spotify Embed Card (col-span-5) */}
@@ -473,7 +471,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Narrative spine: chapters → proof on the stores */}
-      <StoryJourney onNavigate={onNavigate} />
+      <StoryChapters onNavigate={onNavigate} />
       <AppShelf onNavigate={onNavigate} />
 
       {/* Live Products & Open Source Dock Strip */}

@@ -1,23 +1,17 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { useState } from 'react';
 import type { RouteView } from './PageNav';
 import { storeReleases } from '../../data/portfolioData';
 import { playSoftClick } from '../../utils/sound';
-import { canUse3D, useSceneVisibility } from '../three/support';
-import { SceneBoundary } from '../three/SceneBoundary';
 import { StoreBadges } from './StoreBadges';
-
-const PhoneCanvas = lazy(() => import('../three/PhoneCanvas'));
 
 interface AppShelfProps {
   onNavigate: (route: RouteView) => void;
 }
 
-/** Pick an app, and the phone turns around with its real App Store screens. */
+/** Pick an app, and the phone shows its real App Store screens. */
 export const AppShelf: React.FC<AppShelfProps> = ({ onNavigate }) => {
-  const [enabled] = useState(canUse3D);
   const [selected, setSelected] = useState(0);
   const [shot, setShot] = useState(0);
-  const { ref, near, visible } = useSceneVisibility<HTMLDivElement>();
   const app = storeReleases[selected];
 
   const nextShot = () => {
@@ -38,28 +32,11 @@ export const AppShelf: React.FC<AppShelfProps> = ({ onNavigate }) => {
       <div className="grid md:grid-cols-12">
         {/* Phone stage */}
         <div
-          ref={ref}
           className="relative h-[430px] transition-[background-color] duration-700 md:col-span-5 md:h-auto md:min-h-[560px]"
           style={{ backgroundColor: app.surface }}
         >
           <div className="absolute inset-x-0 top-0 bottom-14">
-            {enabled ? (
-              <SceneBoundary fallback={<div className="h-full p-6">{flatPhone}</div>}>
-                {near && (
-                  <Suspense fallback={null}>
-                    <PhoneCanvas
-                      shot={app.shots[shot]}
-                      preload={app.shots}
-                      color={app.surface}
-                      active={visible}
-                      onTap={nextShot}
-                    />
-                  </Suspense>
-                )}
-              </SceneBoundary>
-            ) : (
-              <div className="h-full p-6">{flatPhone}</div>
-            )}
+            <div className="h-full p-6">{flatPhone}</div>
           </div>
           <div className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-3 text-[#1d2330]">
             <button
@@ -86,8 +63,8 @@ export const AppShelf: React.FC<AppShelfProps> = ({ onNavigate }) => {
               <span className="font-script-hand font-normal text-brand">install</span>.
             </h2>
             <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-ink-soft">
-              I designed, built and submitted each of them myself. Pick one to load it on the phone,
-              then drag the phone to spin it.
+              I designed, built and submitted each of them myself. Pick one to load it on the
+              phone.
             </p>
           </div>
 

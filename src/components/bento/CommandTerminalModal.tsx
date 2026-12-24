@@ -156,7 +156,7 @@ export const CommandTerminalModal: React.FC<CommandTerminalModalProps> = ({
       },
     },
     {
-      label: 'All 12 Projects & 90+ GitHub Repos',
+      label: 'All 14 Projects & 90+ GitHub Repos',
       hint: 'Clova, Winsta, F1 Intelligence, DenseNet, AURA+',
       action: () => {
         onNavigate({ page: 'work' });

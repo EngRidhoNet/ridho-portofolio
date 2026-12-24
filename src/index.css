@@ -58,6 +58,18 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The 3D town: scrolling drives the bus, and stops while something is open. */
+html.city {
+  scroll-behavior: auto;
+  scrollbar-width: none;
+}
+html.city::-webkit-scrollbar {
+  display: none;
+}
+html.city-still {
+  overflow: hidden;
+}
+
 body {
   font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
     'Segoe UI', sans-serif;

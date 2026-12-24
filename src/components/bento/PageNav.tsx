@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sun, Moon, Terminal, FileDown, Sparkles } from 'lucide-react';
+import { Sun, Moon, Terminal, FileDown, Sparkles, BusFront } from 'lucide-react';
 import { playSoftClick } from '../../utils/sound';
 
 export type RouteView =
@@ -14,12 +14,15 @@ interface TopNavBarProps {
   currentRoute: RouteView;
   onNavigate: (route: RouteView) => void;
   onOpenCommandPalette: () => void;
+  /** Present when this device can run the 3D town. */
+  onTown?: () => void;
 }
 
 export const TopNavBar: React.FC<TopNavBarProps> = ({
   currentRoute,
   onNavigate,
   onOpenCommandPalette,
+  onTown,
 }) => {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [timeWib, setTimeWib] = useState<string>('');
@@ -130,6 +133,16 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
 
         {/* Actions: Terminal, CV, Theme */}
         <div className="flex items-center gap-1.5">
+          {onTown && (
+            <button
+              type="button"
+              onClick={onTown}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-ink"
+            >
+              <BusFront className="size-3.5" />
+              3D town
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
