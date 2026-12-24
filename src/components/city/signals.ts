@@ -1,7 +1,12 @@
 /** Per-frame values shared by the scene. Written by the rig, read by everything else. */
 export const signals = {
-  /** Bus angle around the ring. */
+  /** Frame time, evened out so one late frame doesn't show as a twitch. */
+  dt: 0.016,
+  /** Where the scroll has taken us, as an angle around the ring. */
   phi: 0,
+  /** Where the bus itself is, and how fast it is going (units per second). */
+  bus: 0,
+  busSpeed: 0,
   /** Camera angle around the ring. */
   camera: 0,
   /** 0 day … 1 night. */
@@ -14,4 +19,6 @@ export const signals = {
   drawing: false,
   /** Height of the office lift. */
   lift: 0,
+  /** The lift waits on the ground while someone is walking up to it. */
+  boarding: false,
 };

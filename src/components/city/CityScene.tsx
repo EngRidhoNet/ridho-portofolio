@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Guide, type GuideDrive } from '../three/Guide';
 import { smooth } from '../three/kit';
 import { Bus } from './Bus';
 import { LINE, STOPS, fromPlace, phiAt, polar, rad, stopById, turn, type Caption } from './layout';
 import type { CityRoute } from './routes';
+import { Life } from './Life';
+import { clock } from './materials';
+import { Glide } from './motion';
 import { signals } from './signals';
-import { GUIDE, shotFor } from './spots';
+import { shotFor } from './spots';
 import { Boats, Clouds, Ground, Sky } from './Town';
+import { Walker } from './Walker';
 import { Arena } from './places/Arena';
 import { Campus } from './places/Campus';
 import { Classroom } from './places/Classroom';
@@ -30,7 +33,7 @@ export interface CitySceneProps {
   onReady: () => void;
 }
 
-const { damp, clamp } = THREE.MathUtils;
+const { clamp } = THREE.MathUtils;
 
 /* ── Camera ──────────────────────────────────────────────────────────────── */
 
@@ -38,9 +41,9 @@ const Rig: React.FC<Pick<CitySceneProps, 'progress' | 'route' | 'labels' | 'onRe
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const getState = useThree((s) => s.get);
-  const orbit = useRef({ target: 0, yaw: 0, dragging: false, lastX: 0 });
-  const cam = useRef({ az: 0, r: 60, y: 12, x: 0, h: 0, started: false });
-  const v = useRef({ look: new THREE.Vector3(), want: new THREE.Vector3(), eye: new THREE.Vector3(), label: new THREE.Vector3() });
+  const orbit = useRef({ target: 0, dragging: false, lastX: 0 });
+  const cam = useRef<Record<'az' | 'r' | 'y' | 'x' | 'h' | 'lookA' | 'lookR' | 'lookY' | 'phi' | 'yaw' | 'rush', Glide> | null>(null);
+  const v = useRef({ want: new THREE.Vector3(), eye: new THREE.Vector3(), label: new THREE.Vector3() });
   const frames = useRef(0);
   const view = route.view;
 
@@ -76,23 +79,40 @@ const Rig: React.FC<Pick<CitySceneProps, 'progress' | 'route' | 'labels' | 'onRe
   }, [getState, view]);
 
   useFrame((state, rawDt) => {
-    const dt = Math.min(rawDt, 0.1);
-    const c = cam.current;
-    const o = orbit.current;
-    const { look, want, eye, label } = v.current;
     const { width: w, height: h } = size;
+    const { want, eye, label } = v.current;
+
+    // Behind the loading screen, look at the whole town once: everything is compiled and
+    // uploaded up front instead of stuttering into view along the way.
+    if (frames.current < 2) {
+      frames.current++;
+      camera.clearViewOffset();
+      camera.position.set(0, 190 * Math.max(1, 1.2 / (w / h)), 0.1);
+      camera.lookAt(0, 0, 0);
+      return;
+    }
+
+    signals.dt = rawDt > 0.12 ? 0.05 : THREE.MathUtils.lerp(signals.dt, rawDt, 0.3);
+    const dt = signals.dt;
+    clock.value += dt;
+    const o = orbit.current;
     const aspect = w / h;
     const wide = w >= 768;
     signals.map = view === 'map';
-
-    // The bus follows the scroll, at a speed a bus could just about manage.
     const phiWant = phiAt(progress.current);
-    if (!c.started) signals.phi = phiWant;
-    const gap = turn(phiWant - signals.phi);
-    signals.phi += clamp(gap * (1 - Math.exp(-4.5 * dt)), -1.5 * dt, 1.5 * dt);
+    const started = cam.current !== null;
+    const glide = () => new Glide();
+    cam.current ??= {
+      az: glide(), r: glide(), y: glide(), x: glide(), h: glide(), lookA: glide(), lookR: glide(), lookY: glide(),
+      phi: new Glide(phiWant), yaw: glide(), rush: glide(),
+    };
+    const c = cam.current;
 
-    if (!o.dragging && view !== 'map') o.target = damp(o.target, 0, 1.4, dt);
-    o.yaw = damp(o.yaw, o.target + (o.dragging || !wide ? 0 : state.pointer.x * 0.04), 7, dt);
+    // Scrolling sets the destination; the ride itself has inertia.
+    signals.phi = c.phi.toAngle(phiWant, 0.42, dt, 1.5);
+
+    if (!o.dragging && view !== 'map') o.target = THREE.MathUtils.damp(o.target, 0, 1.4, dt);
+    const yaw = c.yaw.to(o.target + (o.dragging || !wide ? 0 : state.pointer.x * 0.045), o.dragging ? 0.12 : 0.5, dt);
 
     let az: number;
     let r: number;
@@ -104,7 +124,7 @@ const Rig: React.FC<Pick<CitySceneProps, 'progress' | 'route' | 'labels' | 'onRe
       const shot = shotFor(route.focus);
       const dist = shot.dist * (wide ? Math.max(1, 1.5 / aspect) : Math.max(1.45, 0.72 / aspect));
       want.set(...fromPlace(shot.phi, shot.look));
-      const heading = shot.phi + shot.yaw + o.yaw;
+      const heading = shot.phi + shot.yaw + yaw;
       eye.set(
         want.x + Math.sin(heading) * Math.cos(shot.pitch) * dist,
         want.y + Math.sin(shot.pitch) * dist,
@@ -118,7 +138,7 @@ const Rig: React.FC<Pick<CitySceneProps, 'progress' | 'route' | 'labels' | 'onRe
     } else if (view === 'map') {
       // The whole island has to fit in whatever the panel leaves free.
       const reach = Math.max(1, 1.24 / (wide ? (w - panel) / h : aspect));
-      az = signals.phi + 0.35 + o.yaw;
+      az = signals.phi + 0.35 + yaw;
       r = 92 * reach;
       y = 92 * reach;
       want.set(0, 0, 0);
@@ -127,7 +147,7 @@ const Rig: React.FC<Pick<CitySceneProps, 'progress' | 'route' | 'labels' | 'onRe
     } else {
       const reach = wide ? Math.max(1, 1.5 / aspect) : Math.max(1.25, 0.8 / aspect);
       want.set(...polar(signals.phi, LINE + 1, 3.1));
-      az = signals.phi + o.yaw;
+      az = signals.phi + yaw;
       r = LINE + 1 + 20.5 * reach;
       y = 3.4 + 3.2 * reach;
       offsetX = wide ? -Math.min(w * 0.14, 200) : 0;
@@ -138,99 +158,59 @@ const Rig: React.FC<Pick<CitySceneProps, 'progress' | 'route' | 'labels' | 'onRe
     }
 
     // Long trips lift off and fly over the roofs instead of cutting through them.
-    const far = c.started ? turn(az - c.az) : 0;
+    const far = started ? turn(az - c.az.value) : 0;
     const flight = view === 'map' ? 0 : smooth((Math.abs(far) - 0.18) / 0.9);
     y += flight * 15;
     r += flight * 10;
 
-    if (!c.started) {
-      c.started = true;
-      c.az = az;
-      c.r = r + 14;
-      c.y = y + 7;
-      c.x = offsetX;
-      c.h = offsetY;
-      look.copy(want);
+    const lookA = Math.hypot(want.x, want.z) > 0.01 ? Math.atan2(want.x, want.z) : c.lookA.value;
+    const lookR = Math.hypot(want.x, want.z);
+    if (!started) {
+      // Opening move: come down out of the sky.
+      c.az.set(az - 0.12);
+      c.r.set(r + 15);
+      c.y.set(y + 9);
+      c.x.set(offsetX);
+      c.h.set(offsetY);
+      c.lookA.set(lookA);
+      c.lookR.set(lookR);
+      c.lookY.set(want.y + 2);
     }
-    c.az += clamp(far * (1 - Math.exp(-4 * dt)), -1.7 * dt, 1.7 * dt);
-    c.r = damp(c.r, r, 3.4, dt);
-    c.y = damp(c.y, y, 3.4, dt);
-    look.x = damp(look.x, want.x, 4.4, dt);
-    look.y = damp(look.y, want.y, 4.4, dt);
-    look.z = damp(look.z, want.z, 4.4, dt);
-    c.x = damp(c.x, offsetX, 4, dt);
-    c.h = damp(c.h, offsetY, 4, dt);
-    signals.camera = c.az;
+    const riding = view === 'ride' && Math.abs(far) < 0.6;
+    const settle = riding ? 0.24 : 0.62;
+    const slow = started && frames.current < 160 ? 1.1 : 0.7;
+    c.az.toAngle(az, settle, dt, 1.75);
+    c.lookA.toAngle(lookA, settle, dt, 1.75);
+    c.r.to(r, slow, dt);
+    c.y.to(y, slow, dt);
+    c.lookR.to(lookR, 0.62, dt);
+    c.lookY.to(want.y, 0.62, dt);
+    c.x.to(offsetX, 0.6, dt);
+    c.h.to(offsetY, 0.6, dt);
+    // Leans back a little at speed, and breathes when still.
+    const rush = c.rush.to(view === 'map' ? 0 : Math.min(1, Math.abs(c.phi.velocity) / 0.7), 0.7, dt);
+    const t = state.clock.elapsedTime;
+    const breath = view === 'map' ? 0 : 1 - rush;
+    signals.camera = c.az.value;
 
-    camera.position.set(...polar(c.az, c.r, c.y));
-    camera.setViewOffset(w, h, c.x, c.h, w, h);
-    camera.lookAt(look);
+    camera.position.set(
+      ...polar(c.az.value + Math.sin(t * 0.31) * 0.0016 * breath, c.r.value + rush * 1.6, c.y.value + rush * 0.35 + Math.sin(t * 0.47) * 0.035 * breath)
+    );
+    camera.setViewOffset(w, h, c.x.value, c.h.value, w, h);
+    camera.lookAt(...polar(c.lookA.value, c.lookR.value, c.lookY.value));
 
     if (view === 'map') {
       camera.updateMatrixWorld();
       labels.current.forEach((el, i) => {
         if (!el) return;
-        label.set(...polar(rad(STOPS[i].id === 'street' ? 234 : STOPS[i].at), LINE + 1, 7)).project(camera);
+        label.set(...polar(rad(STOPS[i].id === 'street' ? 231 : STOPS[i].at), LINE + 1, 7)).project(camera);
         el.style.transform = `translate(-50%, -100%) translate(${((label.x + 1) / 2) * w}px, ${((1 - label.y) / 2) * h}px)`;
       });
     }
-    if (++frames.current === 3) onReady();
+    if (++frames.current === 5) onReady();
   });
 
   return null;
-};
-
-/* ── Ridho, who gets off at every stop ───────────────────────────────────── */
-
-const Walker: React.FC<Pick<CitySceneProps, 'route' | 'caption'>> = ({ route, caption }) => {
-  const ref = useRef<THREE.Group>(null);
-  const drive = useRef<GuideDrive>({ phase: 0, stride: 0, wave: 0, lookX: 0, lookY: 0 });
-  const shown = useRef({ key: '', scale: 0, since: 0 });
-  const [outfit, setOutfit] = useState(2);
-
-  const spot = useMemo(() => {
-    if (route.view === 'map') return null;
-    if (route.view === 'focus') {
-      const shot = shotFor(route.focus);
-      if (!shot.guide) return null;
-      // Same spot while browsing within one place, so he only moves when you do.
-      return { key: `${shot.phi.toFixed(3)}${shot.guide.lift ? 'lift' : shot.guide.at}`, phi: shot.phi, ...shot.guide };
-    }
-    if (caption?.kind !== 'stop') return null;
-    const stop = STOPS[caption.index];
-    return { key: stop.id, phi: rad(stop.at), ...GUIDE[stop.id], lift: false };
-  }, [route, caption]);
-
-  useFrame(({ clock, pointer }, rawDt) => {
-    const g = ref.current;
-    if (!g) return;
-    const dt = Math.min(rawDt, 0.05);
-    const s = shown.current;
-    const near = spot && Math.abs(turn(signals.camera - spot.phi)) < 0.5;
-    if (spot && near && s.key !== spot.key && s.scale < 0.03) {
-      s.key = spot.key;
-      s.since = clock.elapsedTime;
-      if (outfit !== spot.outfit) setOutfit(spot.outfit);
-      g.position.set(...fromPlace(spot.phi, spot.at));
-      g.rotation.y = spot.phi;
-    }
-    const here = near && s.key === spot.key;
-    s.scale = damp(s.scale, here ? 1 : 0, here ? 7 : 12, dt);
-    const age = clock.elapsedTime - s.since;
-    g.visible = s.scale > 0.02;
-    g.scale.setScalar(Math.max(0.001, s.scale * 1.02));
-    g.position.y = (here ? spot.at[1] + (spot.lift ? signals.lift : 0) : g.position.y) + (age < 0.5 && !spot?.lift ? Math.sin((age / 0.5) * Math.PI) * 0.5 : 0);
-    const d = drive.current;
-    d.wave = damp(d.wave, here && age > 0.4 && age < 2.8 ? 1 : 0, 7, dt);
-    d.lookX = pointer.x;
-    d.lookY = -pointer.y;
-  });
-
-  return (
-    <group ref={ref} visible={false}>
-      <Guide drive={drive} outfit={outfit} />
-    </group>
-  );
 };
 
 /* ── Fireworks over the old town once the light is on ────────────────────── */
@@ -327,6 +307,7 @@ const CityScene: React.FC<CitySceneProps> = (props) => {
       <Ground />
       <Clouds />
       <Boats />
+      <Life />
       <Bus parked={route.view === 'focus'} onHonk={onHonk} />
       <Walker route={route} caption={caption} />
       <Fireworks on={at('contact')} />

@@ -109,7 +109,7 @@ export const StoryChapters: React.FC<StoryChaptersProps> = ({ onNavigate }) => {
               id="story-title"
               className="mt-1.5 text-[clamp(1.6rem,2.6vw,2.3rem)] font-semibold leading-[1.02] text-ink"
             >
-              How a curious student ended up{' '}
+              From curious student to{' '}
               <span className="font-script-hand font-normal text-brand">shipping</span>.
             </h2>
             <p className="mt-3 max-w-[34ch] text-xs leading-relaxed text-ink-soft">

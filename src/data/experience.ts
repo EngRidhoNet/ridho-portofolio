@@ -191,7 +191,7 @@ export const awards = [
 export const education = {
   degree: 'Bachelor of Informatics Engineering',
   university: 'Universitas Islam Negeri Maulana Malik Ibrahim Malang',
-  period: '2022 - Present',
+  period: 'Aug 2022 - Dec 2025',
   gpa: '3.87 / 4.00',
   location: 'Malang, Indonesia',
   relevantCourses: [
@@ -206,9 +206,9 @@ export const education = {
   ],
   achievements: [
     'Dean\'s List - All Semesters',
-    'Teladan Scholarship Recipient',
-    'Active member of Data Science Enthusiasts',
-    'Published research paper in Jurnal SISFO'
+    'Teladan Scholarship for Quran memorizers',
+    'Led Data Science Enthusiasts Maliki',
+    'Two published papers, in Jurnal SISFO and JIKI'
   ]
 };
 
@@ -217,60 +217,39 @@ export const education = {
 // ========================================
 export const certifications = [
   {
-    name: 'Neural Networks and Deep Learning',
+    name: 'Fullstack Developer, project-based internship',
+    issuer: 'BTPN Syariah',
+    date: 'May 2024',
+    credentialId: '178959IAPRGIB362024',
+    skills: ['Go', 'REST API']
+  },
+  {
+    name: 'Convolutional Neural Networks in TensorFlow',
     issuer: 'DeepLearning.AI',
-    date: '2024',
-    credentialId: 'DL-001-2024',
-    skills: ['Deep Learning', 'Neural Networks', 'Python', 'TensorFlow']
+    date: 'Jan 2024',
+    credentialId: '7NSKKSX43MDX',
+    skills: ['CNN', 'TensorFlow', 'Computer Vision']
   },
   {
-    name: 'Improving Deep Neural Networks',
+    name: 'TensorFlow for AI, ML, and DL',
     issuer: 'DeepLearning.AI',
-    date: '2024',
-    credentialId: 'DL-002-2024',
-    skills: ['Hyperparameter Tuning', 'Regularization', 'Optimization']
-  },
-  {
-    name: 'Structuring Machine Learning Projects',
-    issuer: 'DeepLearning.AI',
-    date: '2024',
-    credentialId: 'DL-003-2024',
-    skills: ['ML Strategy', 'Error Analysis', 'Transfer Learning']
-  },
-  {
-    name: 'Convolutional Neural Networks',
-    issuer: 'DeepLearning.AI',
-    date: '2024',
-    credentialId: 'DL-004-2024',
-    skills: ['CNNs', 'Computer Vision', 'Object Detection', 'YOLO']
-  },
-  {
-    name: 'Sequence Models',
-    issuer: 'DeepLearning.AI',
-    date: '2024',
-    credentialId: 'DL-005-2024',
-    skills: ['RNNs', 'LSTMs', 'Attention Mechanism', 'Transformers']
-  },
-  {
-    name: 'Machine Learning Specialization',
-    issuer: 'Stanford University',
-    date: '2024',
-    credentialId: 'STAN-ML-2024',
-    skills: ['Supervised Learning', 'Unsupervised Learning', 'ML Best Practices']
-  },
-  {
-    name: 'Laravel Professional Certification',
-    issuer: 'Laravel',
     date: '2023',
-    credentialId: 'LAR-PRO-2023',
-    skills: ['Laravel', 'PHP', 'MVC', 'API Development']
+    credentialId: 'tensorflow-ai-ml-dl',
+    skills: ['TensorFlow']
   },
   {
-    name: 'AWS Cloud Practitioner',
-    issuer: 'Amazon Web Services',
+    name: 'Machine Learning with Python',
+    issuer: 'Coursera',
     date: '2023',
-    credentialId: 'AWS-CP-2023',
-    skills: ['Cloud Computing', 'AWS Services', 'DevOps']
+    credentialId: 'machine-learning-python',
+    skills: ['Python', 'Machine Learning']
+  },
+  {
+    name: 'Exploratory Data Analysis for Machine Learning',
+    issuer: 'Coursera',
+    date: '2023',
+    credentialId: 'eda-machine-learning',
+    skills: ['Python', 'Data Analysis']
   }
 ];
 

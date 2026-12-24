@@ -8,22 +8,22 @@ import { stopOf, type Focus } from './routes';
 export const SHELF_X = -4.7;
 export const bookX = (i: number) => SHELF_X - 1.55 + i * 0.62;
 
-const PODIUM = [1.5, 1.15, 0.95, 0.75, 1.25, 0.9];
+const PODIUM = [1.5, 1.15, 0.95, 0.75, 1.1, 1.25, 0.9];
 export const podiumHeight = (i: number) => PODIUM[i % PODIUM.length];
-export const trophyX = (i: number) => (i - (awardItems.length - 1) / 2) * 1.75;
+export const trophyX = (i: number) => (i - (awardItems.length - 1) / 2) * 1.58;
 
 export const TOWER_X = -3.4;
 export const STACK_X = 4.7;
 
 /** Where Ridho waits at each stop, and what he wears there. */
 export const GUIDE: Record<StopId, { at: V3; outfit: number }> = {
-  home: { at: [-0.9, 0.02, 4], outfit: 2 },
-  campus: { at: [-1.5, 0.02, 3.4], outfit: 0 },
-  office: { at: [0.4, 0.02, 3.5], outfit: 1 },
-  arena: { at: [0, 0.02, 3.6], outfit: 2 },
-  class: { at: [-3.2, 0.02, 3.8], outfit: 3 },
-  street: { at: [1.2, 0.02, 3.6], outfit: 4 },
-  harbour: { at: [0.9, 0.02, 3.4], outfit: 4 },
+  home: { at: [-0.9, 0.02, 4.2], outfit: 2 },
+  campus: { at: [-0.9, 0.02, 4.2], outfit: 0 },
+  office: { at: [0.4, 0.02, 4.2], outfit: 1 },
+  arena: { at: [0, 0.02, 4.2], outfit: 2 },
+  class: { at: [0.7, 0.02, 4.2], outfit: 3 },
+  street: { at: [1.2, 0.02, 4.2], outfit: 4 },
+  harbour: { at: [0.9, 0.02, 4.2], outfit: 4 },
 };
 
 export interface Shot {

@@ -41,6 +41,10 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
   const titleY = useTransform(scrollYProgress, [0, 1], [24, -24]);
 
 
+  // Sections with nothing on record are left out, so count the ones that are shown.
+  let shown = 0;
+  const chapter = () => String(++shown).padStart(2, '0');
+
   return (
     <div className="mx-auto max-w-[1024px]">
       <SubpageNavBar
@@ -185,7 +189,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
         {/* Overview (col-span-5) */}
         <article className="bento-card col-span-1 flex flex-col justify-between p-6 sm:p-8 md:col-span-5">
           <div>
-            <Chapter n="01" label="Overview" />
+            <Chapter n={chapter()} label="Overview" />
             <h2 className="mt-3 text-2xl font-semibold leading-tight text-ink">
               The shape of the project.
             </h2>
@@ -198,7 +202,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Problem (col-span-7, sky blue) */}
         <article className="bento-card surface-sky col-span-1 p-6 sm:p-8 md:col-span-7">
-          <Chapter n="02" label="The problem" tone="surface" />
+          <Chapter n={chapter()} label="The problem" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">
             The problem worth solving.
           </h2>
@@ -207,14 +211,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Contribution (col-span-5, pink) */}
         <article className="bento-card surface-pink col-span-1 p-6 sm:p-8 md:col-span-5">
-          <Chapter n="03" label="My role" tone="surface" />
+          <Chapter n={chapter()} label="My role" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">Where I contributed.</h2>
           <p className="mt-4 text-sm leading-relaxed opacity-85">{project.contribution}</p>
         </article>
 
         {/* User Flow (col-span-12) */}
         <article className="bento-card col-span-1 p-6 sm:p-8 md:col-span-12">
-          <Chapter n="04" label="User & data flow" />
+          <Chapter n={chapter()} label="User & data flow" />
           <h2 className="mt-2 text-2xl font-semibold leading-tight text-ink">
             How the product moves.
           </h2>
@@ -246,8 +250,9 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
         </article>
 
         {/* Key Challenges (col-span-7) */}
+        {project.challenges.length > 0 && (
         <article className="bento-card col-span-1 p-6 sm:p-8 md:col-span-7">
-          <Chapter n="05" label="Key challenges" />
+          <Chapter n={chapter()} label="Key challenges" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight text-ink">
             What made it difficult.
           </h2>
@@ -257,10 +262,12 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
             ))}
           </ul>
         </article>
+        )}
 
         {/* Engineering Decisions (col-span-5, sun) */}
-        <article className="bento-card surface-sun col-span-1 p-6 sm:p-8 md:col-span-5">
-          <Chapter n="06" label="Engineering decisions" tone="surface" />
+        {project.decisions.length > 0 && (
+        <article className={`bento-card surface-sun col-span-1 p-6 sm:p-8 ${project.challenges.length > 0 ? 'md:col-span-5' : 'md:col-span-12'}`}>
+          <Chapter n={chapter()} label="Engineering decisions" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">
             The trade-offs I made.
           </h2>
@@ -270,16 +277,19 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
             ))}
           </ul>
         </article>
+        )}
 
         {/* System Architecture (col-span-12) */}
         <article className="bento-card col-span-1 p-6 sm:p-8 md:col-span-12">
-          <Chapter n="07" label="Architecture" />
+          <Chapter n={chapter()} label={project.architecture ? 'Architecture' : 'Main parts'} />
           <h2 className="mt-3 text-2xl font-semibold leading-tight text-ink">
-            How the system holds together.
+            {project.architecture ? 'How the system holds together.' : 'What it is made of.'}
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
-            {project.architecture}
-          </p>
+          {project.architecture && (
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft">
+              {project.architecture}
+            </p>
+          )}
 
           <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-3">
             {project.features.map((feat, idx) => {
@@ -306,7 +316,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Tech Stack (col-span-5, sky) */}
         <article className="bento-card surface-sky col-span-1 p-6 sm:p-8 md:col-span-5">
-          <Chapter n="08" label="Tech stack" tone="surface" />
+          <Chapter n={chapter()} label="Tech stack" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">
             The tools that carried it.
           </h2>
@@ -324,7 +334,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ slug, onNa
 
         {/* Outcome / Learnings (col-span-7, pink) */}
         <article className="bento-card surface-pink col-span-1 p-6 sm:p-8 md:col-span-7">
-          <Chapter n="09" label="Outcome" tone="surface" />
+          <Chapter n={chapter()} label="Outcome" tone="surface" />
           <h2 className="mt-3 text-2xl font-semibold leading-tight">What happened next.</h2>
           <p className="mt-4 text-sm leading-relaxed opacity-90">{project.outcome}</p>
         </article>

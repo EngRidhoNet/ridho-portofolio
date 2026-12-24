@@ -18,12 +18,12 @@ const INITIAL_LINES: TermLine[] = [
   { type: 'cmd', text: 'whoami' },
   {
     type: 'out',
-    text: 'Ridho Aulia Rahman (@EngRidhoNet) — Full Stack Developer & AI Engineer based in Malang, ID.',
+    text: 'Ridho Aulia Rahman (@EngRidhoNet) — Full Stack AI Engineer & product builder from Malang, ID.',
   },
   { type: 'cmd', text: 'ls live-products/' },
   {
     type: 'out',
-    text: 'flooty.id (5.0★ App Store) · macbridge.my.id (macOS/iPadOS) · clova.my.id (AI Stylist) · winsta.net (AI Trends)',
+    text: 'flooty.id · clova.my.id · macbridge.my.id · MyHalaqoh · Everus · BookMind (all on the App Store)',
   },
   { type: 'cmd', text: 'ls open-source/' },
   {
@@ -33,7 +33,7 @@ const INITIAL_LINES: TermLine[] = [
   { type: 'cmd', text: 'help' },
   {
     type: 'out',
-    text: 'Commands: work | flooty | macbridge | clova | winsta | guardbench | cosmos | awards | writing | about | cv | clear',
+    text: 'Commands: work | flooty | macbridge | clova | bookmind | doclocum | winsta | guardbench | cosmos | awards | writing | about | cv | clear',
   },
 ];
 
@@ -86,6 +86,14 @@ export const CommandTerminalModal: React.FC<CommandTerminalModalProps> = ({
       nextLines.push({ type: 'out', text: 'Opening Clova case study...' });
       onNavigate({ page: 'project-detail', slug: 'clova' });
       onClose();
+    } else if (cmd === 'bookmind') {
+      nextLines.push({ type: 'out', text: 'Opening BookMind case study...' });
+      onNavigate({ page: 'project-detail', slug: 'bookmind' });
+      onClose();
+    } else if (cmd === 'doclocum') {
+      nextLines.push({ type: 'out', text: 'Opening Doclocum case study...' });
+      onNavigate({ page: 'project-detail', slug: 'doclocum' });
+      onClose();
     } else if (cmd === 'winsta') {
       nextLines.push({ type: 'out', text: 'Opening Winsta case study...' });
       onNavigate({ page: 'project-detail', slug: 'winsta' });
@@ -125,12 +133,12 @@ export const CommandTerminalModal: React.FC<CommandTerminalModalProps> = ({
     } else if (cmd === 'whoami') {
       nextLines.push({
         type: 'out',
-        text: 'Ridho Aulia Rahman — Creator of Flooty, MacBridge, Clova, Winsta, GuardBench & CosmosMotion.',
+        text: 'Ridho Aulia Rahman — Full Stack AI Engineer. LLM apps, RAG & AI agents by day; six apps of my own on the App Store.',
       });
     } else {
       nextLines.push({
         type: 'out',
-        text: `Command not found: "${cmd}". Try: flooty, macbridge, clova, winsta, guardbench, cosmos, work, awards, writing, about`,
+        text: `Command not found: "${cmd}". Try: flooty, macbridge, clova, bookmind, doclocum, winsta, guardbench, cosmos, work, awards, writing, about`,
       });
     }
 
@@ -156,8 +164,8 @@ export const CommandTerminalModal: React.FC<CommandTerminalModalProps> = ({
       },
     },
     {
-      label: 'All 14 Projects & 90+ GitHub Repos',
-      hint: 'Clova, Winsta, F1 Intelligence, DenseNet, AURA+',
+      label: 'All 16 Projects & 90+ GitHub Repos',
+      hint: 'BookMind, Doclocum, Winsta AI, F1 Intelligence, AURA+',
       action: () => {
         onNavigate({ page: 'work' });
         onClose();

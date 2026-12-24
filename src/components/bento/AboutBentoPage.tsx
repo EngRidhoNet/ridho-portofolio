@@ -34,7 +34,7 @@ export const AboutBentoPage: React.FC<AboutBentoPageProps> = ({ onNavigate }) =>
             What I’m about.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft">
-            A Full Stack Developer &amp; AI Engineer from Malang who enjoys the full shape of a product: the messy first hypothesis, the system architecture, the ML pipeline, and the product that finally ships to real users.
+            I’m a Full Stack AI Engineer and product builder. I take products from idea to release: design, backend, AI features, deployment, and launch on the App Store and Google Play.
           </p>
         </section>
 
@@ -63,9 +63,8 @@ export const AboutBentoPage: React.FC<AboutBentoPageProps> = ({ onNavigate }) =>
               I build software from idea to production.
             </h2>
             <p className="mt-3 text-sm leading-relaxed opacity-85">
-              I work across Full-Stack Web (Laravel, React, Golang), Mobile (Flutter), and Applied AI/ML (TensorFlow, Computer Vision, Recommenders). I also founded{' '}
-              <strong>Future AI Indonesia</strong> (500+ members) and mentor 100+ developers at{' '}
-              <strong>Ruangguru</strong>.
+              I build internal healthcare apps for <strong>Hospital Penawar</strong> in Malaysia, and AI agents, RAG pipelines and WhatsApp automation for international clients, all remotely. My tools are Node.js, NestJS, React and PostgreSQL, and my own{' '}
+              <strong>six apps</strong> are on the App Store.
             </p>
           </div>
         </article>
@@ -152,7 +151,7 @@ export const AboutBentoPage: React.FC<AboutBentoPageProps> = ({ onNavigate }) =>
 
           <div className="mt-5 border-t border-line-bento pt-4">
             <span className="font-mono text-[10.5px] uppercase tracking-wider text-ink-soft">
-              Verified Certifications ({certifications.length})
+              Certifications ({certifications.length})
             </span>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {certifications.map((cert) => (

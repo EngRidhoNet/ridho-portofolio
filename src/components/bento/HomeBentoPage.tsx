@@ -24,10 +24,10 @@ interface FloatingNote {
 }
 
 const heroPhrases = [
-  'building from idea to production.',
-  'from paper to the App Store.',
-  'from classroom to community.',
-  'from Malang, shipping worldwide.',
+  'building AI agents & RAG.',
+  'from idea to the App Store.',
+  'six apps live, and counting.',
+  'from Malang, working worldwide.',
 ];
 
 const Stat: React.FC<{ end: number; suffix: string; label: string }> = ({ end, suffix, label }) => {
@@ -148,7 +148,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               </span>
               .
               <span className="mt-[0.62em] block text-[0.44em] font-medium leading-[1.14] text-ink-soft">
-                Full Stack &amp; AI Engineer
+                Full Stack AI Engineer
                 <br />
                 <span className="relative block h-[1.14em] overflow-hidden">
                   <AnimatePresence mode="wait" initial={false}>
@@ -241,7 +241,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
           <div className="relative z-10 flex h-full flex-col justify-between">
             <div>
               <span className="font-mono text-[10.5px] font-medium uppercase tracking-wider opacity-70">
-                01 / 14 Case Studies &amp; 90+ Repos
+                01 / 16 Case Studies &amp; 90+ Repos
               </span>
               <h2 className="mt-1.5 max-w-[8ch] text-[clamp(1.6rem,2.5vw,2.35rem)] font-medium leading-[1.02]">
                 Work &amp;
@@ -249,7 +249,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
                 projects.
               </h2>
               <p className="mt-1.5 text-xs font-medium opacity-75">
-                Flooty · MacBridge · Clova · Winsta · GuardBench
+                Flooty · Clova · BookMind · Doclocum · Winsta AI
               </p>
             </div>
             <span className="mt-4 inline-flex items-center gap-2 text-[0.76rem] font-semibold">
@@ -350,7 +350,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               Architecture is the score. Clean code is harmony.
             </h2>
             <p className="mt-2 hidden text-xs leading-relaxed opacity-80 sm:block">
-              Leading 500+ AI community members in Malang &amp; teaching 100+ developers at Ruangguru.
+              Founder of Future AI Indonesia. Taught kids and teenagers to code at Ruangguru.
             </p>
           </div>
 
@@ -492,7 +492,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
             }}
             className="font-mono text-[11px] font-semibold text-brand hover:underline"
           >
-            View all 14 case studies &amp; 90+ repos &rarr;
+            View all 16 case studies &amp; 90+ repos &rarr;
           </button>
         </div>
 
@@ -508,7 +508,7 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
             },
             {
               title: 'MacBridge',
-              sub: 'macbridge.my.id · macOS/iPad',
+              sub: 'macbridge.my.id · iPhone/iPad',
               slug: 'macbridge',
               url: 'https://macbridge.my.id/',
               bg: '#dbe8f5',
@@ -523,8 +523,8 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               isLive: true,
             },
             {
-              title: 'Winsta',
-              sub: 'winsta.net · AI Trends',
+              title: 'Winsta AI',
+              sub: 'Multilingual AI agents',
               slug: 'winsta',
               url: 'https://www.winsta.net/',
               bg: '#f4cbca',
@@ -656,14 +656,14 @@ export const HomeBentoPage: React.FC<HomeBentoPageProps> = ({ onNavigate }) => {
               Let’s build something meaningful together.
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-ink-soft">
-              Open for full-stack engineering, applied AI/ML collaborations, research, and product consulting.
+              Open for full-stack AI engineering: LLM apps, RAG, AI agents, and products that need to ship.
             </p>
           </div>
 
           <div className="my-4 grid grid-cols-3 gap-2.5">
-            <Stat end={4} suffix=" live" label="Store apps" />
+            <Stat end={6} suffix=" live" label="Store apps" />
             <Stat end={90} suffix="+" label="GitHub Repos" />
-            <Stat end={500} suffix="+" label="AI Community" />
+            <Stat end={2} suffix="" label="Papers" />
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

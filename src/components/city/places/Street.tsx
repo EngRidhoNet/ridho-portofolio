@@ -6,6 +6,7 @@ import { smooth } from '../../three/kit';
 import { ball, box, cone, cyl, dome, gable, person, pill, place, ring, tree, type Part } from '../bake';
 import { Baked, Moving, Plot, Sign, Tap } from '../Kit';
 import { HOUSES } from '../layout';
+import { Glide } from '../motion';
 import { useApproached } from '../placeContext';
 
 interface HouseProps {
@@ -49,7 +50,7 @@ const loaf: Part[] = [
 const Flooty: React.FC<HouseProps> = ({ open }) => (
   <>
     <Baked parts={flootyParts} />
-    <Moving position={[0, 3.75, 0]} run={(g, t) => { g.position.y = 3.72 + Math.abs(Math.sin(t * (open ? 3.4 : 1.4))) * (open ? 0.3 : 0.1); g.rotation.y = Math.sin(t * 0.6) * 0.35; }}>
+    <Moving active={open} fast={1.9} position={[0, 3.75, 0]} run={(g, t, _, k) => { g.position.y = 3.74 + (0.5 - Math.cos(t * 1.9) * 0.5) * (0.08 + k * 0.2); g.rotation.y = Math.sin(t * 0.6) * 0.35; }}>
       <Baked parts={loaf} />
     </Moving>
   </>
@@ -72,7 +73,7 @@ const hanger: Part[] = [
 const Clova: React.FC<HouseProps> = ({ open }) => (
   <>
     <Baked parts={clovaParts} />
-    <Moving position={[-2.9, 1.6, 1.4]} run={(g, _, dt) => { g.rotation.y += dt * (open ? 1.6 : 0.4); }}>
+    <Moving active={open} fast={4} position={[-2.9, 1.6, 1.4]} run={(g, _, dt) => { g.rotation.y += dt * 0.4; }}>
       <Baked parts={rail} />
     </Moving>
     <Moving position={[0, 3.65, 0]} run={(g, t) => { g.rotation.z = Math.sin(t * 1.6) * 0.09; }}>
@@ -108,8 +109,10 @@ const Packet: React.FC<{ offset: number; open: boolean }> = ({ offset, open }) =
   const at = useRef(offset);
   return (
     <Moving
+      active={open}
+      fast={2.1}
       run={(g, _, dt) => {
-        at.current = (at.current + dt * (open ? 0.42 : 0.2)) % 1;
+        at.current = (at.current + dt * 0.2) % 1;
         const t = at.current;
         g.position.set((t - 0.5) * 3.9, 0.78 + Math.sin(t * Math.PI) * 0.62, 0.3);
       }}
@@ -153,7 +156,7 @@ const Halaqoh: React.FC<HouseProps> = ({ open }) => (
     <Baked parts={halaqohParts} />
     {KIDS.map((k, i) => (
       // Reciting: a slow sway, each on their own beat.
-      <Moving key={i} position={[k.x, 0.24, k.z]} run={(g, t) => { g.rotation.x = Math.sin(t * (open ? 2.4 : 1.4) + i * 1.1) * 0.12; }}>
+      <Moving key={i} active={open} fast={1.6} position={[k.x, 0.24, k.z]} run={(g, t) => { g.rotation.x = Math.sin(t * 1.4 + i * 1.1) * 0.12; }}>
         <Baked parts={k.parts} />
       </Moving>
     ))}
@@ -206,7 +209,7 @@ const Everus: React.FC<HouseProps> = ({ open }) => {
 };
 const polaroidLine: Part[] = [cyl(0.012, 0.012, 2.9, '#5a6377', [1.05, 2.38, 1.95], { rot: [0, 0, Math.PI / 2] })];
 
-/** A stage for creators. */
+/** An agent on its stage, answering in several languages at once. */
 const winstaParts: Part[] = [
   box(4.2, 0.55, 2.8, '#8f5fb0', [0, 0, 0.1], { r: 0.08 }),
   box(4, 3, 0.25, '#f4cbca', [0, 0.55, -1.1], { r: 0.08 }),
@@ -214,27 +217,141 @@ const winstaParts: Part[] = [
   ...[-1.85, 1.85].map((x) => box(0.5, 3.1, 0.6, '#e2574c', [x, 0.5, -0.75], { r: 0.16 })),
   box(4.5, 0.4, 0.7, '#e2574c', [0, 3.4, -0.85], { r: 0.1 }),
   ...[-1.4, -0.5, 0.5, 1.4].map((x) => ball(0.11, '#ffffff', [x, 0.42, 1.52], { glow: true })),
-  // Rising chart on the screen
-  ...[0.35, 0.55, 0.85, 1.25].map((h, i) => box(0.36, h, 0.06, ['#f4a9a6', '#ffb743', '#8d79c9', '#1768e5'][i], [-0.9 + i * 0.6, 1.5, -0.88], { r: 0.02 })),
-  ...place([cyl(0.03, 0.03, 1.1, '#1d2330', [0, 0, 0]), ball(0.13, '#1d2330', [0, 1.18, 0]), cyl(0.2, 0.24, 0.06, '#1d2330', [0, 0, 0])], [0.95, 0.55, 0.7]),
-  ...person('#ffb743', '#d79f78', [0, 0.55, 0.45], 0, 1.05),
+  // The workflow on the screen: one request, three platforms
+  ...[0.42, 0, -0.42].map((y) => box(0.98, 0.05, 0.03, '#aeb8c8', [0.05, 2.2 + y / 2, -0.88], { r: 0, rot: [0, 0, y * 0.98] })),
+  ball(0.21, '#1768e5', [-0.72, 2.2, -0.86], { scale: [1, 1, 0.3] }),
+  ...['#e2574c', '#ffb743', '#3fa58a'].map((c, i) => box(0.5, 0.3, 0.07, c, [0.85, 2.47 - i * 0.42, -0.87], { r: 0.03 })),
 ];
-const starShape = (() => {
-  const s = new THREE.Shape();
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
-    const r = i % 2 ? 0.3 : 0.68;
-    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  s.closePath();
-  return new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }).center();
-})();
+const agentBody: Part[] = [
+  cyl(0.3, 0.38, 0.12, '#5a6377', [0, 0, 0]),
+  box(0.72, 0.72, 0.5, '#ffffff', [0, 0.14, 0], { r: 0.16 }),
+  ball(0.09, '#ffb743', [0, 0.52, 0.25], { glow: true }),
+  ...[-1, 1].map((s) => pill(0.09, 0.3, '#c4ccd8', [s * 0.47, 0.3, 0.02], { rot: [0, 0, s * 0.35] })),
+];
+const agentHead: Part[] = [
+  box(0.86, 0.62, 0.58, '#ffffff', [0, 0, 0], { r: 0.18 }),
+  box(0.66, 0.38, 0.06, '#1d2330', [0, 0.12, 0.28], { r: 0.1 }),
+  ...[-0.15, 0.15].map((x) => ball(0.065, '#8fe3ff', [x, 0.31, 0.32], { glow: true })),
+  cyl(0.025, 0.025, 0.2, '#5a6377', [0, 0.6, 0]),
+  ball(0.08, '#e2574c', [0, 0.84, 0], { glow: true }),
+];
+/** A speech bubble; the bars are lines of text, and one of them reads from the right. */
+const bubble = (color: string, lines: number[], fromRight = false): Part[] => [
+  box(1.15, 0.74, 0.16, color, [0, 0, 0], { r: 0.16 }),
+  box(0.22, 0.22, 0.14, color, [fromRight ? 0.3 : -0.3, -0.09, 0], { rot: [0, 0, Math.PI / 4], r: 0.02 }),
+  ...lines.map((w, i) => box(w, 0.08, 0.04, '#ffffff', [(fromRight ? 1 : -1) * (0.42 - w / 2), 0.5 - i * 0.18, 0.08], { r: 0.03 })),
+];
+const BUBBLES = [
+  { parts: bubble('#1768e5', [0.8, 0.56, 0.7]), at: [-1.35, 3.95, 0.2] },
+  { parts: bubble('#3fa58a', [0.7, 0.84, 0.44], true), at: [0.05, 4.5, 0] },
+  { parts: bubble('#e59a1c', [0.56, 0.8, 0.62]), at: [1.4, 3.95, 0.2] },
+];
 const Winsta: React.FC<HouseProps> = ({ open }) => (
   <>
     <Baked parts={winstaParts} />
-    <Moving position={[0, 4.65, -0.8]} run={(g, _, dt) => { g.rotation.y += dt * (open ? 3 : 0.8); }}>
-      <mesh geometry={starShape} castShadow><meshLambertMaterial color="#ffc23d" emissive="#7a4a00" /></mesh>
+    <group position={[0, 0.55, 0.6]}>
+      <Baked parts={agentBody} />
+      <Moving active={open} fast={1.8} position={[0, 0.92, 0]} run={(g, t) => { g.rotation.y = Math.sin(t * 0.9) * 0.4; g.rotation.z = Math.sin(t * 1.7) * 0.05; }}>
+        <Baked parts={agentHead} />
+      </Moving>
+    </group>
+    {BUBBLES.map(({ parts, at: [x, y, z] }, i) => (
+      // They take turns speaking.
+      <Moving key={x} active={open} fast={1.8} position={[x, y, z]} run={(g, t) => { const say = Math.max(0, Math.sin(t * 1.1 - i * 2.1)); g.scale.setScalar(0.8 + say * 0.24); g.position.y = y + say * 0.12; }}>
+        <Baked parts={parts} />
+      </Moving>
+    ))}
+  </>
+);
+
+/** A reading room with an open book for a roof. */
+const SPINES = ['#6b2f45', '#2f5a86', '#efe0c6', '#3f7a4f', '#c8562f', '#c99a2b', '#23606b', '#8c2f2a'];
+const bookmindParts: Part[] = [
+  ...shop({ wall: '#7a5640', trim: '#4a3226' }),
+  // A shelf out on the pavement
+  box(1.75, 0.12, 0.6, '#4a3226', [-2.55, 0.05, 1.45], { r: 0.02 }),
+  box(1.75, 0.1, 0.6, '#4a3226', [-2.55, 0.98, 1.45], { r: 0.02 }),
+  ...[-0.85, 0.85].map((x) => box(0.1, 1.9, 0.6, '#5c3f2e', [-2.55 + x, 0, 1.45], { r: 0.02 })),
+  ...SPINES.slice(0, 7).map((c, i) => box(0.18, 0.58 + ((i * 3) % 4) * 0.07, 0.42, c, [-3.2 + i * 0.215, 0.17, 1.47], { r: 0.02 })),
+  ...SPINES.slice(2).map((c, i) => box(0.2, 0.5 + ((i * 5) % 3) * 0.08, 0.42, c, [-3.17 + i * 0.235, 1.08, 1.47], { r: 0.02 })),
+  // The open book, and its ribbon hanging down the front
+  box(1.72, 0.1, 1.5, '#8c2f2a', [-0.86, 3.4, 0.1], { rot: [0.8, 0, -0.16], r: 0.04 }),
+  box(1.72, 0.1, 1.5, '#8c2f2a', [0.86, 3.4, 0.1], { rot: [0.8, 0, 0.16], r: 0.04 }),
+  box(1.6, 0.2, 1.36, '#f7ecd6', [-0.82, 3.47, 0.16], { rot: [0.8, 0, -0.13], r: 0.05 }),
+  box(1.6, 0.2, 1.36, '#f7ecd6', [0.82, 3.47, 0.16], { rot: [0.8, 0, 0.13], r: 0.05 }),
+];
+const page: Part[] = [
+  box(1.5, 0.025, 1.28, '#fffaf0', [0.76, 0, 0], { r: 0 }),
+  ...[-0.4, -0.2, 0, 0.2, 0.4].map((z, i) => box(i === 4 ? 0.7 : 1.1, 0.03, 0.045, '#c9b698', [i === 4 ? 0.6 : 0.8, 0.002, z], { r: 0 })),
+];
+const BookMind: React.FC<HouseProps> = ({ open }) => (
+  <>
+    <Baked parts={bookmindParts} />
+    <group position={[0, 3.66, 0.34]} rotation={[0.8, 0, 0]}>
+      {/* A page turns, then somebody reads for a while. */}
+      <Moving active={open} fast={1.9} run={(g, t) => { const p = smooth(Math.min(1, (t % 4.2) / 1.7)); g.rotation.z = 0.15 + p * (Math.PI - 0.3); g.position.y = Math.sin(p * Math.PI) * 0.05; }}>
+        <Baked parts={page} />
+      </Moving>
+    </group>
+  </>
+);
+
+/** A clinic with its rota on the wall outside: empty shifts find a doctor. */
+const doclocumParts: Part[] = [
+  ...shop({ w: 3.6, wall: '#f2fafb', trim: '#2c8794', stripe: '#6fbcc6' }),
+  box(0.34, 1.1, 0.2, '#2c8794', [-0.9, 3.02, 0.5], { r: 0.06 }),
+  box(1.1, 0.34, 0.2, '#2c8794', [-0.9, 3.4, 0.5], { r: 0.06 }),
+  // The rota
+  ...[1.75, 3.35].map((x) => box(0.1, 1, 0.1, '#5a6377', [x, 0, 1.3], { r: 0.02 })),
+  box(2, 1.8, 0.14, '#ffffff', [2.55, 0.75, 1.3], { r: 0.07 }),
+  box(2, 0.36, 0.17, '#2c8794', [2.55, 2.25, 1.3], { r: 0.06 }),
+  ...[0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((c) => box(0.36, 0.36, 0.03, '#dfe9ec', [1.9 + c * 0.435, 0.9 + row * 0.44, 1.38], { r: 0.02 }))),
+];
+const doctor: Part[] = [
+  ...person('#ffffff', '#c98f68', [0, 0, 0], 0, 1.15),
+  ring(0.13, 0.022, '#2c8794', [0, 0.72, 0.13], { arc: Math.PI, rot: [0, 0, Math.PI] }),
+  box(0.2, 0.26, 0.05, '#ffb743', [0.24, 0.42, 0.14], { r: 0.02 }),
+];
+/** Shifts still open this morning, in the order they get filled. */
+const SHIFTS: { slot: [number, number]; color: string }[] = [
+  { slot: [1, 2], color: '#3fa58a' },
+  { slot: [3, 1], color: '#ffb743' },
+  { slot: [0, 1], color: '#6d8fe0' },
+  { slot: [2, 0], color: '#3fa58a' },
+  { slot: [3, 2], color: '#e58f8c' },
+  { slot: [1, 0], color: '#ffb743' },
+];
+const Doclocum: React.FC<HouseProps> = ({ open }) => (
+  <>
+    <Baked parts={doclocumParts} />
+    {SHIFTS.map(({ slot: [c, row], color }, i) => (
+      <Moving
+        key={i}
+        active={open}
+        fast={1.8}
+        position={[1.9 + c * 0.435, 1.08 + row * 0.44, 1.42]}
+        run={(g, t) => {
+          const at = t % 9;
+          const p = THREE.MathUtils.clamp((at - 0.6 - i * 0.9) * 3, 0, 1) * THREE.MathUtils.clamp((8.8 - at) * 4, 0, 1);
+          g.scale.setScalar(Math.max(0.001, smooth(p) * (1 + Math.sin(p * Math.PI) * 0.25)));
+        }}
+      >
+        <mesh><boxGeometry args={[0.34, 0.34, 0.05]} /><meshLambertMaterial color={color} /></mesh>
+      </Moving>
+    ))}
+    {/* The locum, on the way from the rota to the door and back. */}
+    <Moving
+      active={open}
+      fast={1.5}
+      position={[0.6, 0.02, 2.25]}
+      run={(g, t) => {
+        const turnAround = Math.cos(t * 0.5);
+        g.position.x = 0.75 + Math.sin(t * 0.5) * 1.15;
+        g.position.y = 0.02 + Math.abs(Math.sin(t * 4)) * 0.05 * Math.min(1, Math.abs(turnAround) * 2);
+        g.rotation.y = THREE.MathUtils.clamp(turnAround * 3, -1, 1) * 1.35;
+      }}
+    >
+      <Baked parts={doctor} />
     </Moving>
   </>
 );
@@ -255,7 +372,7 @@ const Noxio: React.FC<HouseProps> = ({ open }) => (
     <Baked parts={noxioParts} />
     <group position={[0, 3.05, 0]}>
       <Baked parts={lipstickCase} />
-      <Moving run={(g, t) => { g.position.y = 0.55 + (0.5 + Math.sin(t * (open ? 2.4 : 1)) * 0.5) * 0.5; }}>
+      <Moving active={open} fast={2.2} run={(g, t) => { g.position.y = 0.55 + (0.5 + Math.sin(t) * 0.5) * 0.5; }}>
         <Baked parts={lipstick} />
       </Moving>
     </group>
@@ -288,7 +405,7 @@ const Depot: React.FC<HouseProps> = ({ open }) => {
     <>
       <Baked parts={depotParts} />
       {[a, b].map((parts, i) => (
-        <Moving key={i} position={[i ? 1 : -1, 0.16, 0.5]} run={(g, t) => { g.position.z = 0.4 + Math.max(0, Math.sin(t * (open ? 1.2 : 0.5) + i * Math.PI)) * 1.1; g.position.y = 0.16 + Math.abs(Math.sin(t * 14 + i)) * 0.012; }}>
+        <Moving key={i} active={open} fast={2} position={[i ? 1 : -1, 0.16, 0.5]} run={(g, t) => { g.position.z = 0.4 + smooth(Math.sin(t * 0.55 + i * Math.PI) * 1.3) * 1.1; }}>
           <group rotation={[0, -Math.PI / 2, 0]}><Baked parts={parts} /></group>
         </Moving>
       ))}
@@ -318,7 +435,7 @@ const Gate: React.FC<HouseProps> = ({ open }) => {
   const visitors = useRef<(THREE.Group | null)[]>([]);
   const time = useRef(0);
   const run = (_: THREE.Group, __: number, dt: number) => {
-    time.current += dt * (open ? 1.25 : 0.8);
+    time.current += dt * 0.8;
     const turnLength = 4.2;
     const verdict = Math.floor(time.current / turnLength) % 3;
     const t = (time.current % turnLength) / turnLength;
@@ -339,7 +456,7 @@ const Gate: React.FC<HouseProps> = ({ open }) => {
   return (
     <>
       <Baked parts={gateParts} />
-      <Moving run={run}>
+      <Moving run={run} active={open} fast={1.5}>
         <group ref={arm} position={[0.65, 0.85, 1.25]}><Baked parts={barrier} /></group>
         {visitorParts.map((parts, i) => (
           <group key={i} ref={(el) => { visitors.current[i] = el; }}><Baked parts={parts} /></group>
@@ -378,7 +495,7 @@ const planet: Part[] = [
 const Cosmos: React.FC<HouseProps> = ({ open }) => (
   <>
     <Baked parts={cosmosParts} />
-    <Moving position={[-2.2, 3.9, 0.6]} run={(g, t, dt) => { g.rotation.y += dt * (open ? 1.5 : 0.45); g.position.y = 3.9 + Math.sin(t) * 0.12; }}>
+    <Moving active={open} fast={2.6} position={[-2.2, 3.9, 0.6]} run={(g, t, dt) => { g.rotation.y += dt * 0.45; g.position.y = 3.9 + Math.sin(t) * 0.12; }}>
       <Baked parts={planet} />
     </Moving>
   </>
@@ -408,8 +525,11 @@ const Racer: React.FC<{ i: number; open: boolean }> = ({ i, open }) => {
   const a = useRef(i * 2.2);
   return (
     <Moving
+      active={open}
+      fast={1.6}
       run={(g, _, dt) => {
-        a.current -= dt * (open ? 2.9 : 1.7) * (1 - i * 0.07);
+        // Brakes for the tight ends, flat out along the straights.
+        a.current -= dt * 1.7 * (1 - i * 0.07) * (0.72 + 0.5 * Math.sin(a.current) ** 2);
         const s = Math.sin(a.current);
         const c = Math.cos(a.current);
         g.position.set(c * 1.98, 0.06, 1.25 + s * 0.98);
@@ -454,7 +574,7 @@ const Aura: React.FC<HouseProps> = ({ open }) => (
   <>
     <Baked parts={auraParts} />
     {FACES.map((parts, i) => (
-      <Moving key={i} position={[-1.3 + i * 1.3, 4.7 + (i % 2) * 0.45, 0.1]} run={(g, t) => { g.position.y = 4.65 + (i % 2) * 0.45 + Math.sin(t * (open ? 2.6 : 1.1) + i * 1.7) * (open ? 0.26 : 0.12); g.rotation.z = Math.sin(t * 0.9 + i) * 0.08; }}>
+      <Moving key={i} position={[-1.3 + i * 1.3, 4.7 + (i % 2) * 0.45, 0.1]} active={open} fast={1.8} run={(g, t, _, k) => { g.position.y = 4.65 + (i % 2) * 0.45 + Math.sin(t * 1.1 + i * 1.7) * (0.12 + k * 0.14); g.position.x = -1.3 + i * 1.3 + Math.sin(t * 0.8 + i) * 0.09; g.rotation.z = -Math.sin(t * 0.8 + i) * 0.1; }}>
         <Baked parts={parts} />
       </Moving>
     ))}
@@ -485,7 +605,7 @@ const Clinic: React.FC<HouseProps> = ({ open }) => {
       <group position={[-2.5, 1.83, 1.4]}>
         <Baked parts={lungs} shadow={false} />
         {/* Grad-CAM: the heatmap breathing over the opacity it found. */}
-        <Moving position={[0.33, -0.22, 0.1]} run={(g, t) => { const p = 0.5 + Math.sin(t * (open ? 3 : 1.4)) * 0.5; g.scale.setScalar(0.75 + p * 0.45); if (heat.current) heat.current.opacity = 0.45 + p * 0.45; }}>
+        <Moving active={open} fast={2} position={[0.33, -0.22, 0.1]} run={(g, t) => { const p = 0.5 + Math.sin(t * 1.4) * 0.5; g.scale.setScalar(0.75 + p * 0.45); if (heat.current) heat.current.opacity = 0.45 + p * 0.45; }}>
           <mesh><circleGeometry args={[0.24, 24]} /><meshBasicMaterial ref={heat} color="#ff7a45" transparent depthWrite={false} /></mesh>
           <mesh position={[0, 0, 0.01]}><circleGeometry args={[0.12, 20]} /><meshBasicMaterial color="#ffd45e" transparent opacity={0.9} depthWrite={false} /></mesh>
         </Moving>
@@ -507,6 +627,8 @@ const DESIGNS: Record<string, Design> = {
   macbridge: { Building: Bridge, sign: { y: 3.05, z: 0.3, background: '#1768e5' }, tap: [6.4, 3.4] },
   myhalaqoh: { Building: Halaqoh, sign: { y: 2.34, z: 2.5, background: '#4d8a66' }, tap: [4.4, 4.2] },
   everus: { Building: Everus, sign: { y: 2.62, z: 1.34, background: '#b9615c' }, tap: [4.4, 4.4] },
+  bookmind: { Building: BookMind, sign: { y: 2.5, z: 1.34, background: '#4a3226' }, tap: [4.4, 4.2] },
+  doclocum: { Building: Doclocum, sign: { y: 2.5, z: 1.34, background: '#2c8794' }, tap: [5.2, 4.2] },
   winsta: { Building: Winsta, sign: { y: 3.6, z: -0.42, background: '#1d2330' }, tap: [4.6, 5] },
   'noxio-commerce': { Building: Noxio, sign: { y: 2.5, z: 1.34, background: '#8d79c9' }, tap: [4.4, 4.6] },
   angkutkita: { Building: Depot, sign: { y: 3.55, z: 1.4, background: '#1768e5' }, tap: [5, 3.8] },
@@ -530,7 +652,7 @@ const AppPhone: React.FC<{ app: StoreRelease; open: boolean }> = ({ app, open })
   const turnAt = useRef(-10);
   const swapped = useRef(true);
   const wanted = useRef(false);
-  const lift = useRef(0);
+  const lift = useRef<Glide | null>(null);
   if (!near) return null;
   const run = (g: THREE.Group, t: number, dt: number) => {
     if (wanted.current) {
@@ -538,14 +660,15 @@ const AppPhone: React.FC<{ app: StoreRelease; open: boolean }> = ({ app, open })
       turnAt.current = t;
       swapped.current = false;
     }
-    const p = (t - turnAt.current) / 0.8;
+    const p = (t - turnAt.current) / 1;
     if (!swapped.current && p > 0.5) {
       swapped.current = true;
       setShot((s) => (s + 1) % app.shots.length);
     }
-    lift.current = THREE.MathUtils.damp(lift.current, open ? 1 : 0, 4, dt);
-    const k = lift.current;
-    g.position.set(2.55 - k * 0.15, 1.12 + k * 0.62 + Math.sin(t * 1.4) * 0.04, 1.9 + k * 0.5);
+    lift.current ??= new Glide();
+    const k = lift.current.to(open ? 1 : 0, 0.55, dt);
+    const flip = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+    g.position.set(2.55 - k * 0.15, 1.12 + k * 0.62 + Math.sin(t * 1.4) * 0.04 + flip * 0.16, 1.9 + k * 0.5);
     g.rotation.y = -0.18 + (p > 0 && p < 1 ? smooth(p) * Math.PI * 2 : 0) + Math.sin(t * 0.8) * 0.08;
     g.scale.setScalar(0.92 + k * 0.62);
   };

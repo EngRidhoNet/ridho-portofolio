@@ -71,7 +71,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                 onClick={() => scrollToSection('selected-projects')}
                 className="inline-flex items-center gap-2 rounded-full border border-line-bento bg-page/80 px-3.5 py-2 text-xs font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink"
               >
-                <span>Selected case studies (12)</span>
+                <span>Selected case studies ({projectCaseStudies.length})</span>
                 <b className="text-brand">&darr;</b>
               </button>
               <button
@@ -188,7 +188,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                 domain: 'macbridge.my.id',
                 url: 'https://macbridge.my.id/',
                 slug: 'macbridge',
-                badge: 'macOS 15+ · iPadOS 18+',
+                badge: 'Your Mac on iPhone & iPad',
                 bg: '#dbe8f5',
               },
               {
@@ -200,16 +200,16 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                 bg: '#ffb743',
               },
               {
-                name: 'Winsta',
-                domain: 'winsta.net',
-                url: 'https://www.winsta.net/',
-                slug: 'winsta',
-                badge: 'Competitions & AI Trends',
-                bg: '#e8dff2',
+                name: 'BookMind',
+                domain: 'App Store',
+                url: 'https://apps.apple.com/app/id6846731551',
+                slug: 'bookmind',
+                badge: 'Private reading journal',
+                bg: '#ead7bd',
               },
             ].map((prod) => (
               <div
-                key={prod.domain}
+                key={prod.slug}
                 style={{ backgroundColor: prod.bg }}
                 className="flex flex-col justify-between rounded-2xl border border-black/10 p-4 text-[#1d2330] transition hover:-translate-y-0.5"
               >
@@ -278,7 +278,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
                 Selected projects &amp; case studies
               </h2>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-soft">
-                From live consumer marketplaces (`flooty.id`, `clova.my.id`, `winsta.net`) and native Apple bridges (`macbridge.my.id`) to open-source AI safety toolkits (`GuardBench`), 3D documentary engines (`CosmosMotion`), and medical computer vision.
+                Six apps of my own on the App Store, client work in healthcare (Doclocum) and AI agents (Winsta AI), open-source tools (GuardBench, CosmosMotion), and computer vision research.
               </p>
             </div>
             <span className="font-mono text-xs text-ink-soft">01</span>
@@ -534,7 +534,7 @@ export const WorkProjectsPage: React.FC<WorkProjectsPageProps> = ({ onNavigate }
               </h2>
             </div>
             <span className="font-mono text-xs text-ink-soft">
-              {mainWorkEntries.length} active roles
+              {mainWorkEntries.filter((e) => e.period.endsWith('Present')).length} current roles
             </span>
           </div>
 

@@ -4,6 +4,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { bake, type Part } from './bake';
 import { LINE, rad, turn, type V3 } from './layout';
 import { clay, windowLight } from './materials';
+import { Glide } from './motion';
 import { PlaceContext } from './placeContext';
 import { signals } from './signals';
 
@@ -34,20 +35,32 @@ export const Baked: React.FC<{ parts: Part[]; light?: THREE.Material; shadow?: b
   );
 };
 
-type Animate = (group: THREE.Group, time: number, dt: number) => void;
+type Animate = (group: THREE.Group, time: number, dt: number, lively: number) => void;
 
-/** A moving group that sleeps while the camera is elsewhere in town. */
-export const Moving: React.FC<{ run: Animate; position?: V3; children: React.ReactNode }> = ({
-  run,
-  position,
-  children,
-}) => {
+interface MovingProps {
+  /** `lively` eases from 0 to 1 while `active`, so nothing snaps when a place is opened. */
+  run: Animate;
+  active?: boolean;
+  /** How much faster its time runs when active. */
+  fast?: number;
+  position?: V3;
+  children: React.ReactNode;
+}
+
+/** A moving group with its own clock, which sleeps while the camera is elsewhere in town. */
+export const Moving: React.FC<MovingProps> = ({ run, active = false, fast = 1, position, children }) => {
   const at = useContext(PlaceContext);
   const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }, dt) => {
+  const own = useRef<{ time: number; lively: Glide } | null>(null);
+  useFrame(() => {
     if (!ref.current) return;
     if (!signals.map && Math.abs(turn(signals.camera - at)) > 0.7) return;
-    run(ref.current, clock.elapsedTime, Math.min(dt, 0.05));
+    own.current ??= { time: at * 7, lively: new Glide() };
+    const { lively } = own.current;
+    const k = lively.to(active ? 1 : 0, 0.5, signals.dt);
+    const dt = signals.dt * (1 + (fast - 1) * k);
+    own.current.time += dt;
+    run(ref.current, own.current.time, dt, k);
   });
   return (
     <group ref={ref} position={position}>

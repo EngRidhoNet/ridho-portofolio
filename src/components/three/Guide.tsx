@@ -7,6 +7,8 @@ import { BRAND, INK, damp } from './kit';
 export interface GuideDrive {
   /** Walk cycle position; advances with distance travelled. */
   phase: number;
+  /** Forward lean from speeding up or slowing down. */
+  lean: number;
   /** 0 standing … 1 walking. */
   stride: number;
   /** 0 … 1, raises and waves the right arm. */
@@ -35,29 +37,67 @@ export const Guide: React.FC<GuideProps> = ({ drive, outfit = 2 }) => {
   const armL = useRef<THREE.Group>(null);
   const armR = useRef<THREE.Group>(null);
   const eyes = useRef<THREE.Group>(null);
+  const kneeL = useRef<THREE.Group>(null);
+  const kneeR = useRef<THREE.Group>(null);
+  const footL = useRef<THREE.Group>(null);
+  const footR = useRef<THREE.Group>(null);
+  const elbowL = useRef<THREE.Group>(null);
+  const elbowR = useRef<THREE.Group>(null);
+  const blink = useRef(2);
 
-  useFrame(({ clock }, dt) => {
+  useFrame(({ clock }, rawDt) => {
     const d = drive.current;
+    const dt = Math.min(rawDt, 0.1);
     const t = clock.elapsedTime;
-    const swing = Math.sin(d.phase) * 0.75 * d.stride;
-    if (legL.current) legL.current.rotation.x = swing;
-    if (legR.current) legR.current.rotation.x = -swing;
-    if (armL.current) armL.current.rotation.x = -swing * 0.9;
-    if (armR.current) {
-      armR.current.rotation.x = swing * 0.9 * (1 - d.wave);
-      armR.current.rotation.z = 0.12 + d.wave * (2.45 + Math.sin(t * 11) * 0.28);
+    const s = d.stride;
+    const rest = Math.max(0, 1 - s * 2);
+    const swing = Math.sin(d.phase);
+    const reach = Math.cos(d.phase);
+
+    // Legs: the knee folds while the leg travels forward and is straight when it lands.
+    const leg = (hip: THREE.Group | null, knee: THREE.Group | null, foot: THREE.Group | null, side: number) => {
+      if (!hip || !knee || !foot) return;
+      const thigh = -swing * side * 0.56 * s;
+      const fold = Math.max(0, reach * side) ** 1.4 * 1.05 * s;
+      hip.rotation.x = thigh - fold * 0.32;
+      knee.rotation.x = fold;
+      foot.rotation.x = -(thigh + fold * 0.68) * 0.65;
+    };
+    leg(legL.current, kneeL.current, footL.current, 1);
+    leg(legR.current, kneeR.current, footR.current, -1);
+
+    // Arms swing against the legs, elbows loose.
+    const idle = Math.sin(t * 1.25) * 0.035 * rest;
+    if (armL.current && elbowL.current) {
+      armL.current.rotation.x = swing * 0.62 * s + idle;
+      elbowL.current.rotation.x = -(0.16 + s * (0.42 - swing * 0.3));
     }
+    if (armR.current && elbowR.current) {
+      const free = 1 - d.wave;
+      armR.current.rotation.x = (-swing * 0.62 * s - idle) * free;
+      armR.current.rotation.z = 0.12 + d.wave * 2.05;
+      elbowR.current.rotation.x = -(0.16 + s * (0.42 + swing * 0.3)) * free;
+      elbowR.current.rotation.z = d.wave * (0.42 + Math.sin(t * 8.5) * 0.42);
+    }
+
+    // Weight shifts over the standing leg; hips dip as both feet touch down.
     if (body.current) {
-      const breathe = Math.sin(t * 2.1) * 0.012 * (1 - d.stride);
-      body.current.position.y = Math.abs(Math.sin(d.phase)) * 0.07 * d.stride + breathe;
-      body.current.rotation.x = d.stride * 0.08;
+      const breathe = Math.sin(t * 1.9) * 0.009 * rest;
+      body.current.position.y = Math.cos(d.phase * 2) * 0.026 * s - 0.012 * s + breathe;
+      body.current.position.x = reach * 0.022 * s + Math.sin(t * 0.62) * 0.014 * rest;
+      body.current.rotation.set(s * 0.07 + d.lean, swing * 0.13 * s, reach * -0.035 * s + Math.sin(t * 0.62) * -0.022 * rest - d.wave * 0.05);
     }
     if (head.current) {
-      head.current.rotation.y = damp(head.current.rotation.y, d.lookX * 0.6, 6, dt);
-      head.current.rotation.x = damp(head.current.rotation.x, d.lookY * 0.35, 6, dt);
-      head.current.rotation.z = damp(head.current.rotation.z, d.wave * -0.12, 6, dt);
+      // The head stays level and looks ahead while the body works underneath it.
+      head.current.rotation.y = damp(head.current.rotation.y, d.lookX * 0.6 - swing * 0.1 * s, 7, dt);
+      head.current.rotation.x = damp(head.current.rotation.x, d.lookY * 0.35 - d.lean * 0.7 + Math.sin(t * 1.9 - 0.6) * 0.012, 7, dt);
+      head.current.rotation.z = damp(head.current.rotation.z, d.wave * -0.13 + Math.sin(t * 0.43) * 0.03 * rest, 5, dt);
     }
-    if (eyes.current) eyes.current.scale.y = t % 3.7 < 0.12 ? 0.12 : 1;
+    if (eyes.current) {
+      if (t > blink.current + 0.16) blink.current = t + 1.8 + ((Math.sin(t * 91) + 1) / 2) * 3.4;
+      const p = (t - blink.current) / 0.16;
+      eyes.current.scale.y = p > 0 && p < 1 ? 1 - Math.sin(p * Math.PI) * 0.9 : 1;
+    }
   });
 
   const jacket = JACKETS[outfit] ?? JACKETS[2];
@@ -66,18 +106,26 @@ export const Guide: React.FC<GuideProps> = ({ drive, outfit = 2 }) => {
   return (
     <group>
       {[
-        { ref: legL, x: -0.13 },
-        { ref: legR, x: 0.13 },
-      ].map(({ ref, x }) => (
-        <group key={x} ref={ref} position={[x, 0.5, 0]}>
-          <mesh position={[0, -0.2, 0]} castShadow>
-            <capsuleGeometry args={[0.105, 0.24, 6, 14]} />
+        { hip: legL, knee: kneeL, foot: footL, x: -0.13 },
+        { hip: legR, knee: kneeR, foot: footR, x: 0.13 },
+      ].map(({ hip, knee, foot, x }) => (
+        <group key={x} ref={hip} position={[x, 0.5, 0]}>
+          <mesh position={[0, -0.1, 0]} castShadow>
+            <capsuleGeometry args={[0.108, 0.13, 6, 14]} />
             <Clay color="#2c3444" />
           </mesh>
-          <mesh position={[0, -0.43, 0.05]} scale={[1, 0.6, 1.5]} castShadow>
-            <sphereGeometry args={[0.115, 16, 12]} />
-            <Clay color="#ffffff" />
-          </mesh>
+          <group ref={knee} position={[0, -0.21, 0]}>
+            <mesh position={[0, -0.09, 0]} castShadow>
+              <capsuleGeometry args={[0.098, 0.11, 6, 14]} />
+              <Clay color="#2c3444" />
+            </mesh>
+            <group ref={foot} position={[0, -0.2, 0]}>
+              <mesh position={[0, -0.02, 0.05]} scale={[1, 0.6, 1.5]} castShadow>
+                <sphereGeometry args={[0.115, 16, 12]} />
+                <Clay color="#ffffff" />
+              </mesh>
+            </group>
+          </group>
         </group>
       ))}
 
@@ -123,24 +171,30 @@ export const Guide: React.FC<GuideProps> = ({ drive, outfit = 2 }) => {
         )}
 
         {[
-          { ref: armL, x: -0.31, tilt: -0.12 },
-          { ref: armR, x: 0.31, tilt: 0.12 },
-        ].map(({ ref, x, tilt }) => (
-          <group key={x} ref={ref} position={[x, 0.98, 0]} rotation={[0, 0, tilt]}>
-            <mesh position={[0, -0.17, 0]} castShadow>
-              <capsuleGeometry args={[0.083, 0.25, 6, 12]} />
+          { arm: armL, elbow: elbowL, x: -0.31, tilt: -0.12 },
+          { arm: armR, elbow: elbowR, x: 0.31, tilt: 0.12 },
+        ].map(({ arm, elbow, x, tilt }) => (
+          <group key={x} ref={arm} position={[x, 0.98, 0]} rotation={[0, 0, tilt]}>
+            <mesh position={[0, -0.09, 0]} castShadow>
+              <capsuleGeometry args={[0.086, 0.11, 6, 12]} />
               <Clay color={jacket} />
             </mesh>
-            <mesh position={[0, -0.37, 0]}>
-              <sphereGeometry args={[0.085, 14, 12]} />
-              <Clay color={SKIN} />
-            </mesh>
-            {outfit === 4 && x > 0 && (
-              <mesh position={[0.02, -0.42, 0.08]} rotation={[0.5, 0, 0]}>
-                <boxGeometry args={[0.13, 0.25, 0.03]} />
-                <Clay color={INK} />
+            <group ref={elbow} position={[0, -0.18, 0]}>
+              <mesh position={[0, -0.07, 0]} castShadow>
+                <capsuleGeometry args={[0.079, 0.1, 6, 12]} />
+                <Clay color={jacket} />
               </mesh>
-            )}
+              <mesh position={[0, -0.19, 0]}>
+                <sphereGeometry args={[0.085, 14, 12]} />
+                <Clay color={SKIN} />
+              </mesh>
+              {outfit === 4 && x > 0 && (
+                <mesh position={[0.02, -0.24, 0.08]} rotation={[0.5, 0, 0]}>
+                  <boxGeometry args={[0.13, 0.25, 0.03]} />
+                  <Clay color={INK} />
+                </mesh>
+              )}
+            </group>
           </group>
         ))}
 

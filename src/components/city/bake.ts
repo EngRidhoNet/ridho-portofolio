@@ -13,6 +13,8 @@ export interface Part {
   matrix: THREE.Matrix4;
   /** Lit from inside after dark. */
   glow?: boolean;
+  /** How much the wind moves it. Flags stream from their pole instead. */
+  wind?: number | 'flag';
 }
 
 interface Options {
@@ -143,8 +145,8 @@ export const tree = (pos: V3, color = '#8dbf98', scale = 1): Part[] =>
   place(
     [
       cyl(0.09, 0.12, 0.6, '#8a6a55', [0, 0, 0]),
-      ball(0.62, color, [0, 1.1, 0]),
-      ball(0.4, color, [0.28, 1.58, 0.06]),
+      { ...ball(0.62, color, [0, 1.1, 0]), wind: scale },
+      { ...ball(0.4, color, [0.28, 1.58, 0.06]), wind: scale * 1.7 },
     ],
     pos,
     pos[0] * 3,
@@ -163,6 +165,14 @@ export const person = (shirt: string, skin: string, pos: V3, turnY = 0, scale = 
     scale
   );
 
+/** Cloth on a pole, hanging from its left edge. */
+export const flag = (w: number, h: number, color: string, pos: V3): Part => ({
+  geo: cached(`f${w},${h}`, () => new THREE.BoxGeometry(w, h, 0.035, 12, 2, 1).translate(w / 2, 0, 0)),
+  color,
+  matrix: matrixOf(pos),
+  wind: 'flag',
+});
+
 export function bake(parts: Part[]): THREE.BufferGeometry | null {
   if (!parts.length) return null;
   const color = new THREE.Color();
@@ -173,7 +183,14 @@ export function bake(parts: Part[]): THREE.BufferGeometry | null {
     color.set(p.color);
     const n = g.attributes.position.count;
     const colors = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) color.toArray(colors, i * 3);
+    const wind = new Float32Array(n);
+    const local = p.wind === 'flag' ? (p.geo.index ? p.geo.toNonIndexed() : p.geo).attributes.position : null;
+    for (let i = 0; i < n; i++) {
+      color.toArray(colors, i * 3);
+      // Negative marks cloth, measured from the pole.
+      wind[i] = local ? -local.getX(i) : ((p.wind as number | undefined) ?? 0);
+    }
+    g.setAttribute('wind', new THREE.BufferAttribute(wind, 1));
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     g.clearGroups();
     return g;

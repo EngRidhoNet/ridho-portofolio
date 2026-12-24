@@ -4,6 +4,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { box, cyl, person, tree, windows, place, type Part } from '../bake';
 import { Baked, Moving, Plot, Sign, Tap } from '../Kit';
 import { stopById } from '../layout';
+import { hops } from '../motion';
 import { signals } from '../signals';
 
 const BOARD_W = 5.2;
@@ -186,9 +187,12 @@ export const Classroom: React.FC<{ open: boolean; wiped: number; go: (hash: stri
       seen.current[i] = answer;
     }
     const local = t - started.current[i] - (i % 4) * 0.08 - Math.floor(i / 4) * 0.12;
-    const hop = local > 0 && local < 1.6 ? Math.abs(Math.sin(local * 5.6)) * 0.55 * (1 - local / 1.6) : 0;
-    g.position.y = 0.3 + hop + Math.sin(t * 1.5 + i) * 0.015;
-    g.rotation.y = Math.sin(t * 0.7 + i * 2.1) * 0.18;
+    const { y, squash } = hops(local, 0.5, 3);
+    g.position.y = 0.3 + y;
+    g.scale.set(1 + squash * 0.09, 1 - squash * 0.14 + Math.sin(t * 1.5 + i) * 0.012, 1 + squash * 0.09);
+    // Mostly watching the board, now and then a glance at a neighbour.
+    const glance = Math.max(0, Math.sin(t * 0.45 + i * 2.1) - 0.72) * 3.2;
+    g.rotation.set(Math.sin(t * 0.8 + i * 1.7) * 0.025, glance * (i % 2 ? 0.6 : -0.6) + Math.sin(t * 0.7 + i) * 0.05, 0);
   };
   return (
     <Plot at={stopById('class').at}>

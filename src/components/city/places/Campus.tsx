@@ -4,6 +4,7 @@ import { writingPosts } from '../../../data/portfolioData';
 import { ball, box, cone, cyl, dome, gable, place, ring, tree, windows, type Part } from '../bake';
 import { Baked, Moving, Plot, Sign, Tap } from '../Kit';
 import { stopById } from '../layout';
+import { Glide } from '../motion';
 import { SHELF_X, bookX } from '../spots';
 
 const BOOK_COLORS = ['#1768e5', '#ffb743', '#e2574c', '#3fa58a', '#8d79c9', '#f4a9a6'];
@@ -82,12 +83,14 @@ const bookParts = writingPosts.map((_, i): Part[] => [
 ]);
 
 const Book: React.FC<{ index: number; open: boolean; onTap: () => void }> = ({ index, open, onTap }) => {
-  const pulled = useRef(0);
+  const pulled = useRef<{ out: Glide; tilt: Glide } | null>(null);
   const run = (g: THREE.Group, t: number, dt: number) => {
-    pulled.current = THREE.MathUtils.damp(pulled.current, open ? 1 : 0, 5, dt);
-    const p = pulled.current;
-    g.position.set(bookX(index), 0.75 + p * 0.35 + p * Math.sin(t * 1.6) * 0.05, 0.55 + p * 1.15);
-    g.rotation.set(p * 0.12, p * -0.55, 0);
+    pulled.current ??= { out: new Glide(), tilt: new Glide() };
+    // Clears the shelf first, and only then swings round to show its cover.
+    const p = pulled.current.out.to(open ? 1 : 0, open ? 0.45 : 0.6, dt);
+    const q = pulled.current.tilt.to(open && p > 0.6 ? 1 : 0, open ? 0.45 : 0.3, dt);
+    g.position.set(bookX(index), 0.75 + q * (0.35 + Math.sin(t * 1.6) * 0.05), 0.55 + p * 1.15);
+    g.rotation.set(q * 0.12, q * -0.55, Math.sin(t * 1.1) * 0.015 * q);
   };
   return (
     <>

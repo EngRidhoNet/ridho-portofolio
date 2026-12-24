@@ -1,7 +1,72 @@
 import * as THREE from 'three';
+import { ISLAND } from './layout';
 
 /** Shared by every building, so dusk is one colour change rather than hundreds. */
 export const clay = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+
+/** Seconds, for everything that moves inside a shader. */
+export const clock = { value: 0 };
+
+/** Trees sway in slow gusts that cross the town; flags ripple away from their pole. */
+clay.onBeforeCompile = (shader) => {
+  shader.uniforms.uClock = clock;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float wind;\nuniform float uClock;')
+    .replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      if (wind > 0.0) {
+        vec3 at = (modelMatrix * vec4(position, 1.0)).xyz;
+        float gust = 0.35 + 0.65 * smoothstep(-0.4, 1.0, sin(uClock * 0.42 - at.x * 0.09 - at.z * 0.06));
+        float sway = sin(uClock * 1.5 + at.x * 0.31 + at.z * 0.23) + 0.45 * sin(uClock * 2.9 + at.x * 0.7);
+        transformed.x += (sway * 0.055 + 0.04) * gust * wind;
+        transformed.z += sway * 0.025 * gust * wind;
+        transformed += objectNormal * sin(uClock * 4.2 + at.x * 5.0 + at.y * 7.0) * 0.009 * gust;
+      } else if (wind < 0.0) {
+        float along = -wind;
+        float wave = along * 5.2 - uClock * 6.5 + position.y;
+        transformed.z += sin(wave) * 0.15 * along;
+        transformed.y -= along * along * (0.05 + 0.03 * sin(uClock * 1.7));
+        #ifdef USE_COLOR
+          vColor.rgb *= 1.0 + cos(wave) * 0.16 * min(1.0, along * 2.0);
+        #endif
+      }`
+    );
+};
+
+/** Water: slow swell, glints that drift, and foam that washes up the shore and back. */
+export const sea = new THREE.MeshBasicMaterial();
+sea.onBeforeCompile = (shader) => {
+  shader.uniforms.uClock = clock;
+  shader.uniforms.uShore = { value: ISLAND + 0.65 };
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vSea;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSea = (modelMatrix * vec4(position, 1.0)).xz;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vSea;\nuniform float uClock;\nuniform float uShore;')
+    .replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      float shore = length(vSea) - uShore;
+      float round = atan(vSea.x, vSea.y);
+      float near = 1.0 - smoothstep(12.0, 75.0, shore);
+      vec2 p = vSea + 0.9 * vec2(sin(vSea.y * 0.35 + uClock * 0.5), cos(vSea.x * 0.31 - uClock * 0.42));
+      float swell = sin(p.x * 0.55 + uClock * 0.7) * sin(p.y * 0.62 - uClock * 0.55);
+      float ripple = sin(p.x * 1.7 - uClock * 0.9 + sin(p.y * 0.9)) * sin(p.y * 2.3 + uClock * 0.8 + sin(p.x * 0.7));
+      // Small ripples would turn into a pattern of dots from high up.
+      float fine = near * (1.0 - smoothstep(0.03, 0.14, fwidth(vSea.x) + fwidth(vSea.y)));
+      diffuseColor.rgb *= 1.0 + swell * 0.035 * near + (ripple * 0.018 + smoothstep(0.72, 0.98, ripple) * (0.5 + 0.5 * swell) * 0.2) * fine;
+      // Foam: one line that breathes, and one wave rolling in behind it.
+      float edge = 0.2 * sin(round * 13.0 + uClock * 0.35) + 0.09 * sin(round * 37.0 - uClock * 0.5);
+      float wash = 0.75 + 0.4 * sin(uClock * 0.8 + round * 3.0) + edge * 0.6;
+      float foam = (1.0 - smoothstep(wash - 0.12, wash + 0.1, shore)) * 0.55;
+      float roll = fract(uClock * 0.11 + 0.18 * sin(round * 5.0));
+      float crest = abs(shore - mix(5.2, 1.0, roll) - edge);
+      foam += (1.0 - smoothstep(0.05, 0.26, crest)) * smoothstep(0.0, 0.35, roll) * (1.0 - smoothstep(0.8, 1.0, roll)) * 0.38;
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.45 + 0.55, min(foam, 0.75));`
+    );
+};
+
 export const windowLight = new THREE.MeshBasicMaterial({ color: '#a9bccb' });
 export const festiveLight = new THREE.MeshBasicMaterial({ color: '#56608f' });
 export const gold = new THREE.MeshStandardMaterial({

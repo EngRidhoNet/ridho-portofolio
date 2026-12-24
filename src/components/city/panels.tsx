@@ -150,11 +150,11 @@ const ProjectPanel: React.FC<PanelProps & { slug: string }> = ({ slug, go }) => 
           ))}
         </ol>
       </Section>
-      <Section title="What made it hard"><Bullets items={project.challenges} /></Section>
-      <Section title="What I decided"><Bullets items={project.decisions} /></Section>
+      {project.challenges.length > 0 && <Section title="What made it hard"><Bullets items={project.challenges} /></Section>}
+      {project.decisions.length > 0 && <Section title="What I decided"><Bullets items={project.decisions} /></Section>}
       <Section title="Under the hood">
-        <p>{project.architecture}</p>
-        <ul className="mt-3 space-y-1.5">
+        {project.architecture && <p className="mb-3">{project.architecture}</p>}
+        <ul className="space-y-1.5">
           {project.features.map((f) => (
             <li key={f.title}>
               <strong className="font-semibold text-[#1d2330]">{f.title}.</strong> {f.detail}
@@ -280,7 +280,7 @@ const TeachingPanel: React.FC<PanelProps & { id?: string; onWipe: () => void }> 
       </div>
       <Job job={job} />
       <section className="mt-8 border-t border-black/10 pt-5">
-        <h3 className="text-base font-semibold">The rooms I teach and lead</h3>
+        <h3 className="text-base font-semibold">The rooms I’ve taught and led</h3>
         <div className="mt-3 space-y-0.5">
           {CLASSES.map((c) => (
             <Choice key={c.id} on={c === job} onClick={() => go(`#teaching/${c.id}`)} color={c.surface} title={c.organization} note={`${c.role}, ${c.period}`} />
@@ -297,9 +297,12 @@ const AboutPanel: React.FC<PanelProps> = ({ go }) => (
     <div className="mt-5 flex items-start gap-4">
       <img src="/assets/profile.jpeg" alt="Ridho Aulia Rahman" className="size-28 shrink-0 rounded-3xl object-cover" />
       <p className="text-[1.02rem] leading-relaxed">
-        I enjoy the full shape of a product: the messy first hypothesis, the system architecture, the ML pipeline, and the version that finally ships to real users.
+        I’m a Full Stack AI Engineer and product builder. I take products from idea to release: design, backend, AI features, deployment, and launch on the App Store and Google Play.
       </p>
     </div>
+    <Section title="What I do now">
+      I build internal healthcare apps for Hospital Penawar in Malaysia, and AI agents, RAG pipelines and WhatsApp automation for international clients, all remotely. My own six apps are on the App Store.
+    </Section>
     <Section title="Where I’m from">
       Malang, East Java. Big enough for a lively engineering and AI research community, calm enough to think deeply and build with focus.
     </Section>

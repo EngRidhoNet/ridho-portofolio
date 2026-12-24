@@ -1,12 +1,14 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { awardItems } from '../../../data/portfolioData';
-import { box, cyl, tree, type Part } from '../bake';
+import { box, cyl, flag, tree, type Part } from '../bake';
 import { Baked, Moving, Plot, Sign, Tap } from '../Kit';
 import { stopById } from '../layout';
 import { gold } from '../materials';
+import { Spring, hops } from '../motion';
 import { podiumHeight, trophyX } from '../spots';
 
+const MIDDLE = (awardItems.length - 1) / 2;
 const trophyBase = (i: number) => 0.3 + podiumHeight(i);
 
 const trophyGeometry = new THREE.LatheGeometry(
@@ -24,7 +26,7 @@ const standAngle = (t: number) => (t - 0.5) * 2.1;
 
 const parts: Part[] = [
   cyl(6.1, 6.2, 0.3, '#fff3d9', [0, 0, -0.4], { scale: [1, 1, 0.62] }),
-  ...awardItems.map((a, i) => box(1.3, podiumHeight(i), 1.3, a.surface, [trophyX(i), 0.3, 0.6 - Math.abs(i - 2.5) * 0.12], { r: 0.08 })),
+  ...awardItems.map((a, i) => box(1.3, podiumHeight(i), 1.3, a.surface, [trophyX(i), 0.3, 0.6 - Math.abs(i - MIDDLE) * 0.12], { r: 0.08 })),
   // Curved stand
   ...Array.from({ length: ROWS }, (_, row) =>
     Array.from({ length: 11 }, (_, k) => {
@@ -40,7 +42,7 @@ const parts: Part[] = [
     const z = -Math.cos(a) * 10.2 + 2.6;
     return [
       cyl(0.05, 0.05, 5.2, '#ffffff', [x, 0, z]),
-      box(1.2, 0.7, 0.05, ['#1768e5', '#e2574c', '#3fa58a', '#8d79c9'][i], [x + 0.62, 4.4, z], { r: 0.02 }),
+      flag(1.35, 0.72, ['#1768e5', '#e2574c', '#3fa58a', '#8d79c9'][i], [x + 0.04, 4.74, z]),
     ];
   }),
   ...tree([-8.4, 0, 1.4], '#d9b45a', 1),
@@ -84,13 +86,19 @@ const Crowd: React.FC<{ cheer: string }> = ({ cheer }) => {
     }
     const since = t - started.current;
     seats.forEach((s, i) => {
-      const local = since - s.t * 0.9;
-      const hop = local > 0 && local < 2.4 ? Math.abs(Math.sin(local * 5.2)) * 0.5 * (1 - local / 2.4) : 0;
-      const y = s.y + hop + Math.abs(Math.sin(t * 1.8 + i * 1.3)) * 0.03;
-      dummy.position.set(s.x, y + 0.3, s.z);
+      // A wave along the rows, each person a touch early or late.
+      const { y: up, squash } = hops(since - s.t * 0.9 - ((i * 7) % 5) * 0.035, 0.52 + ((i * 3) % 4) * 0.07, 4);
+      const y = s.y + up;
+      const lean = Math.sin(t * 0.9 + i * 2.3) * 0.05;
+      const tall = 1 - squash * 0.16 + Math.sin(t * 1.7 + i * 1.3) * 0.012;
+      dummy.position.set(s.x, y + 0.3 * tall, s.z);
+      dummy.rotation.set(0, 0, lean);
+      dummy.scale.set(1 + squash * 0.1, tall, 1 + squash * 0.1);
       dummy.updateMatrix();
       bodies.current?.setMatrixAt(i, dummy.matrix);
-      dummy.position.y = y + 0.76;
+      dummy.scale.setScalar(1);
+      dummy.position.x = s.x - lean * 0.5;
+      dummy.position.y = y + 0.76 * tall;
       dummy.updateMatrix();
       heads.current?.setMatrixAt(i, dummy.matrix);
     });
@@ -112,17 +120,19 @@ const Crowd: React.FC<{ cheer: string }> = ({ cheer }) => {
 };
 
 const Trophy: React.FC<{ index: number; up: boolean }> = ({ index, up }) => {
-  const raised = useRef(0);
+  const raised = useRef<Spring | null>(null);
   const spin = useRef(index);
   const run = (g: THREE.Group, t: number, dt: number) => {
-    raised.current = THREE.MathUtils.damp(raised.current, up ? 1 : 0, 4, dt);
-    spin.current += dt * (0.4 + raised.current * 2.4);
-    g.position.y = trophyBase(index) + raised.current * (1.15 + Math.sin(t * 2) * 0.08);
+    raised.current ??= new Spring();
+    const k = raised.current.to(up ? 1 : 0, 38, 0.62, dt);
+    // A flourish on the way up, then a slow turn on show.
+    spin.current += dt * (0.4 + Math.abs(raised.current.velocity) * 1.6 + Math.max(0, k) * 0.5);
+    g.position.y = Math.max(trophyBase(index), trophyBase(index) + k * (1.15 + Math.sin(t * 1.6) * 0.06));
     g.rotation.y = spin.current;
-    g.scale.setScalar(0.85 + raised.current * 0.3);
+    g.scale.setScalar(0.85 + k * 0.3);
   };
   return (
-    <Moving run={run} position={[trophyX(index), trophyBase(index), 0.6 - Math.abs(index - 2.5) * 0.12]}>
+    <Moving run={run} position={[trophyX(index), trophyBase(index), 0.6 - Math.abs(index - MIDDLE) * 0.12]}>
       <mesh geometry={trophyGeometry} material={gold} castShadow />
       {[-1, 1].map((s) => (
         <mesh key={s} geometry={handleGeometry} material={gold} position={[s * 0.5, 1.08, 0]} rotation={[0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2]} />
@@ -142,7 +152,7 @@ export const Arena: React.FC<{ award?: string; open: boolean; go: (hash: string)
           <Tap size={[1.6, trophyBase(i) + 1.6, 1.5]} position={[trophyX(i), 0, 0.5]} onTap={() => go(`#awards/${a.id}`)} />
         </React.Fragment>
       ))}
-      <Sign text="Six small wins" position={[0, 4.6, -7.2]} width={3.6} height={0.7} background="#1768e5" />
+      <Sign text="Seven small wins" position={[0, 4.6, -7.2]} width={3.6} height={0.7} background="#1768e5" />
     </Plot>
   );
 };

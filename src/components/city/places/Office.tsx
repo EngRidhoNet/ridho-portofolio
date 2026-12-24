@@ -5,6 +5,7 @@ import { box, cyl, place, tree, windows, type Part, bake } from '../bake';
 import { Baked, Moving, Plot, Sign, Tap } from '../Kit';
 import { FLOORS, FLOOR_H } from '../career';
 import { stopById } from '../layout';
+import { Glide } from '../motion';
 import { signals } from '../signals';
 
 const W = 4.4;
@@ -43,7 +44,7 @@ const parts: Part[] = [
 const CARDS = ['#ffb743', '#f4a9a6', '#8fb8ea', '#9fd4bf'];
 const cab: Part[] = [
   box(1.2, 0.12, 1.3, '#ffb743', [0, 0, 0], { r: 0.04 }),
-  box(1.2, 0.12, 1.3, '#ffb743', [0, 1.62, 0], { r: 0.04 }),
+  box(1.2, 0.12, 1.3, '#ffb743', [0, 1.98, 0], { r: 0.04 }),
 ];
 
 /** One floor's windows on their own material, so the chosen floor can glow. */
@@ -69,16 +70,19 @@ const Floor: React.FC<{ index: number; lit: boolean; onTap: () => void }> = ({ i
 
 export const Office: React.FC<{ floor?: string; open: boolean; go: (hash: string) => void }> = ({ floor, open, go }) => {
   const at = Math.max(0, FLOORS.findIndex((f) => f.id === floor));
+  const car = useRef<Glide | null>(null);
   const lift = (g: THREE.Group, _t: number, dt: number) => {
-    const target = open ? at * FLOOR_H + 0.2 : 0.1;
-    signals.lift = THREE.MathUtils.damp(signals.lift, target, 2.6, dt);
+    car.current ??= new Glide(0.1);
+    // Pulls away gently, runs at a steady pace, eases into the floor.
+    signals.lift = car.current.to(open && !signals.boarding ? at * FLOOR_H + 0.2 : 0.1, 0.55, dt, 3.4);
     g.position.y = signals.lift;
   };
-  const card = (i: number) => (g: THREE.Group, t: number) => {
+  const card = (i: number) => (g: THREE.Group, t: number, dt: number) => {
     // A sprint in ten seconds: cards cross the board, then start again.
     const p = (t * 0.1 + i * 0.23) % 1;
     const column = p < 0.3 ? 0 : p < 0.65 ? 1 : 2;
-    g.position.x = THREE.MathUtils.lerp(g.position.x, -0.9 + column * 0.9, 0.08);
+    g.position.x = THREE.MathUtils.damp(g.position.x, -0.9 + column * 0.9, 4.5, dt);
+    g.rotation.z = (-0.9 + column * 0.9 - g.position.x) * -0.14;
   };
   return (
     <Plot at={stopById('office').at}>
@@ -88,8 +92,8 @@ export const Office: React.FC<{ floor?: string; open: boolean; go: (hash: string
       ))}
       <Moving run={lift} position={[3.1, 0.1, 0.8]}>
         <Baked parts={cab} />
-        <mesh position={[0, 0.87, 0]}>
-          <boxGeometry args={[1.14, 1.5, 1.24]} />
+        <mesh position={[0, 1.05, 0]}>
+          <boxGeometry args={[1.14, 1.86, 1.24]} />
           <meshLambertMaterial color="#dff0ff" transparent opacity={0.28} depthWrite={false} />
         </mesh>
       </Moving>
@@ -104,7 +108,7 @@ export const Office: React.FC<{ floor?: string; open: boolean; go: (hash: string
           </Moving>
         ))}
       </group>
-      <Sign text="Five floors, five jobs" position={[0, FLOORS.length * FLOOR_H + 0.95, 1.4]} width={3.4} height={0.55} />
+      <Sign text="Eight floors, one job each" position={[0, FLOORS.length * FLOOR_H + 0.95, 1.4]} width={4} height={0.55} />
     </Plot>
   );
 };

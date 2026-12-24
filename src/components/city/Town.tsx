@@ -4,8 +4,8 @@ import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ball, box, cyl, gable, place, tree, type Part } from './bake';
 import { Baked } from './Kit';
-import { HOUSES, ISLAND, LINE, ROAD, STOPS, polar, rad } from './layout';
-import { festiveLight, lampPool, setLights } from './materials';
+import { HOUSES, HOUSE_STEP, ISLAND, LINE, ROAD, STOPS, polar, rad } from './layout';
+import { festiveLight, lampPool, sea, setLights } from './materials';
 import { signals } from './signals';
 
 /* ── Sky, light and time of day ──────────────────────────────────────────── */
@@ -81,8 +81,7 @@ export const Sky: React.FC<{ festive: boolean; shadows: boolean }> = ({ festive,
   const sunTarget = useRef<THREE.Object3D>(null);
   const stars = useRef<THREE.PointsMaterial>(null);
   const moon = useRef<THREE.Mesh>(null);
-  const sea = useRef<THREE.MeshBasicMaterial>(null);
-  const colors = useRef({ sky: new THREE.Color(), sea: new THREE.Color(), background: new THREE.Color() });
+  const colors = useRef({ sky: new THREE.Color(), background: new THREE.Color() });
 
   useFrame(({ scene }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -123,10 +122,7 @@ export const Sky: React.FC<{ festive: boolean; shadows: boolean }> = ({ festive,
       moon.current.visible = night > 0.25 && !signals.map;
       (moon.current.material as THREE.MeshBasicMaterial).opacity = night;
     }
-    if (sea.current) {
-      colors.current.sea.set('#9cc4e4').lerp(sky, 0.35 + night * 0.35);
-      sea.current.color.copy(colors.current.sea);
-    }
+    sea.color.set('#9cc4e4').lerp(sky, 0.35 + night * 0.35);
   });
 
   return (
@@ -156,9 +152,8 @@ export const Sky: React.FC<{ festive: boolean; shadows: boolean }> = ({ festive,
         <sphereGeometry args={[6, 32, 24]} />
         <meshBasicMaterial color="#fdf3d6" transparent fog={false} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.25, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.25, 0]} material={sea}>
         <circleGeometry args={[500, 64]} />
-        <meshBasicMaterial ref={sea} />
       </mesh>
     </>
   );
@@ -195,13 +190,13 @@ const dashes = (() => {
 /** Lamps stand between the plots, never in front of a door. */
 const LAMPS = [
   ...STOPS.filter((s) => s.id !== 'street').flatMap((s) => [s.at - 14.5, s.at + 14.5]),
-  ...Array.from({ length: HOUSES.length + 1 }, (_, i) => HOUSES[0].at + (i - 0.5) * 9),
+  ...Array.from({ length: HOUSES.length + 1 }, (_, i) => HOUSES[0].at + (i - 0.5) * HOUSE_STEP),
 ]
   .map((d) => (d + 360) % 360)
   .sort((a, b) => a - b)
   .filter((d, i, all) => i === 0 || d - all[i - 1] > 4);
 /** On App street they stand back between the shops, clear of the phones out front. */
-const lampR = (deg: number) => (deg > 172 && deg < 292 ? LINE + 0.5 : ROAD - 2.15);
+const lampR = (deg: number) => (deg > HOUSES[0].at - 6 && deg < HOUSES[HOUSES.length - 1].at + 6 ? LINE + 0.5 : ROAD - 2.15);
 const lampPools = mergeGeometries(
   LAMPS.map((deg) =>
     new THREE.PlaneGeometry(6.4, 6.4)
@@ -388,7 +383,7 @@ export const Clouds: React.FC = () => {
   useFrame(({ clock }) => {
     group.current?.children.forEach((c, i) => {
       const [x, , z] = polar(list[i].a + clock.elapsedTime * 0.008, list[i].r);
-      c.position.set(x, list[i].y, z);
+      c.position.set(x, list[i].y + Math.sin(clock.elapsedTime * 0.2 + i * 1.7) * 0.18, z);
       // Clouds face the visitor so their puffs always spread sideways.
       c.rotation.y = signals.camera;
     });
@@ -423,8 +418,11 @@ export const Boats: React.FC = () => {
       if (!g) return;
       const a = i * 1.26 + t * 0.012;
       const [x, , z] = polar(a, 58 + (i % 2) * 9);
-      g.position.set(x, -1.25 + Math.sin(t * 1.1 + i) * 0.09, z);
-      g.rotation.set(Math.sin(t * 0.9 + i) * 0.05, a, 0);
+      // Two swells of different length, so no two rises are quite alike; the bow lifts first.
+      const p = t * 0.9 + i * 2.1;
+      const q = t * 1.43 + i;
+      g.position.set(x, -1.25 + Math.sin(p) * 0.09 + Math.sin(q) * 0.04, z);
+      g.rotation.set(Math.sin(p * 0.8 + 1) * 0.06 - 0.03, a, Math.cos(p) * 0.045 + Math.cos(q) * 0.02);
     });
   });
   return (
